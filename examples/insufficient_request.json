@@ -1,0 +1,183 @@
+{
+  "profile": {
+    "age_years": 46,
+    "height_cm": 165,
+    "weight_kg": 78,
+    "family_history_diabetes": true,
+    "hypertension": false
+  },
+  "observation_window_days": 14,
+  "days": [
+    {
+      "date": "2026-07-01",
+      "wear_hours": 13.2,
+      "steps": 4800,
+      "moderate_activity_minutes": 18,
+      "sedentary_minutes": 610,
+      "post_meal_activity_minutes": 6,
+      "intake_log_status": "complete",
+      "meals": [
+        {
+          "time": "07:30:00",
+          "carbohydrate_g": 55,
+          "source": "manual"
+        },
+        {
+          "time": "12:45:00",
+          "carbohydrate_g": 82,
+          "source": "cv_confirmed"
+        },
+        {
+          "time": "20:35:00",
+          "carbohydrate_g": 74,
+          "source": "manual"
+        }
+      ],
+      "drinks": [
+        {
+          "time": "13:00:00",
+          "volume_ml": 350,
+          "sugar_g": 24,
+          "source": "manual"
+        }
+      ]
+    },
+    {
+      "date": "2026-07-02",
+      "wear_hours": 13.2,
+      "steps": 5150,
+      "moderate_activity_minutes": 20,
+      "sedentary_minutes": 600,
+      "post_meal_activity_minutes": 8,
+      "intake_log_status": "complete",
+      "meals": [
+        {
+          "time": "07:30:00",
+          "carbohydrate_g": 55,
+          "source": "manual"
+        },
+        {
+          "time": "12:45:00",
+          "carbohydrate_g": 82,
+          "source": "cv_confirmed"
+        },
+        {
+          "time": "20:35:00",
+          "carbohydrate_g": 74,
+          "source": "manual"
+        }
+      ],
+      "drinks": [
+        {
+          "time": "13:00:00",
+          "volume_ml": 350,
+          "sugar_g": 0,
+          "source": "manual"
+        }
+      ]
+    },
+    {
+      "date": "2026-07-03",
+      "wear_hours": 13.2,
+      "steps": 5500,
+      "moderate_activity_minutes": 22,
+      "sedentary_minutes": 590,
+      "post_meal_activity_minutes": 6,
+      "intake_log_status": "complete",
+      "meals": [
+        {
+          "time": "07:30:00",
+          "carbohydrate_g": 55,
+          "source": "manual"
+        },
+        {
+          "time": "12:45:00",
+          "carbohydrate_g": 82,
+          "source": "cv_confirmed"
+        },
+        {
+          "time": "20:35:00",
+          "carbohydrate_g": 74,
+          "source": "manual"
+        }
+      ],
+      "drinks": [
+        {
+          "time": "13:00:00",
+          "volume_ml": 350,
+          "sugar_g": 24,
+          "source": "manual"
+        }
+      ]
+    },
+    {
+      "date": "2026-07-04",
+      "wear_hours": 13.2,
+      "steps": 5850,
+      "moderate_activity_minutes": 18,
+      "sedentary_minutes": 610,
+      "post_meal_activity_minutes": 8,
+      "intake_log_status": "complete",
+      "meals": [
+        {
+          "time": "07:30:00",
+          "carbohydrate_g": 55,
+          "source": "manual"
+        },
+        {
+          "time": "12:45:00",
+          "carbohydrate_g": 82,
+          "source": "cv_confirmed"
+        },
+        {
+          "time": "20:35:00",
+          "carbohydrate_g": 74,
+          "source": "manual"
+        }
+      ],
+      "drinks": [
+        {
+          "time": "13:00:00",
+          "volume_ml": 350,
+          "sugar_g": 0,
+          "source": "manual"
+        }
+      ]
+    },
+    {
+      "date": "2026-07-05",
+      "wear_hours": 13.2,
+      "steps": 4800,
+      "moderate_activity_minutes": 20,
+      "sedentary_minutes": 600,
+      "post_meal_activity_minutes": 6,
+      "intake_log_status": "complete",
+      "meals": [
+        {
+          "time": "07:30:00",
+          "carbohydrate_g": 55,
+          "source": "manual"
+        },
+        {
+          "time": "12:45:00",
+          "carbohydrate_g": 82,
+          "source": "cv_confirmed"
+        },
+        {
+          "time": "20:35:00",
+          "carbohydrate_g": 74,
+          "source": "manual"
+        }
+      ],
+      "drinks": [
+        {
+          "time": "13:00:00",
+          "volume_ml": 350,
+          "sugar_g": 24,
+          "source": "manual"
+        }
+      ]
+    }
+  ],
+  "client_reference": "mobile-example-001"
+}

@@ -1,0 +1,20 @@
+services:
+  risk-model:
+    build:
+      context: .
+    image: ritmagula-risk-model:0.1.0
+    ports:
+      - "${RITMAGULA_PORT:-8000}:8000"
+    environment:
+      RITMAGULA_ENV: ${RITMAGULA_ENV:-development}
+      RITMAGULA_API_KEY: ${RITMAGULA_API_KEY:-}
+      RITMAGULA_ALLOWED_ORIGINS: ${RITMAGULA_ALLOWED_ORIGINS:-http://localhost:8080}
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
