@@ -1,0 +1,539 @@
+{
+  "components": {
+    "schemas": {
+      "Body_analyze_v2_food_analyze_post": {
+        "properties": {
+          "image": {
+            "format": "binary",
+            "title": "Image",
+            "type": "string"
+          },
+          "plate_diameter_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plate Diameter Cm"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_analyze_v2_food_analyze_post",
+        "type": "object"
+      },
+      "BoundingBox": {
+        "additionalProperties": false,
+        "properties": {
+          "x_max": {
+            "minimum": 0.0,
+            "title": "X Max",
+            "type": "integer"
+          },
+          "x_min": {
+            "minimum": 0.0,
+            "title": "X Min",
+            "type": "integer"
+          },
+          "y_max": {
+            "minimum": 0.0,
+            "title": "Y Max",
+            "type": "integer"
+          },
+          "y_min": {
+            "minimum": 0.0,
+            "title": "Y Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x_min",
+          "y_min",
+          "x_max",
+          "y_max"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      },
+      "FoodAnalyzeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "abstention_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Abstention Reasons",
+            "type": "array"
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/FoodCandidate"
+            },
+            "maxItems": 3,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "clinical_use_allowed": {
+            "const": false,
+            "default": false,
+            "title": "Clinical Use Allowed",
+            "type": "boolean"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaskRLE"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Model Versions",
+            "type": "object"
+          },
+          "nutrition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutritionPrediction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality": {
+            "$ref": "#/components/schemas/FoodQuality"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "requires_user_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires User Confirmation",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "abstained"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unknown_food": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Food"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "request_id",
+          "status",
+          "quality"
+        ],
+        "title": "FoodAnalyzeResponse",
+        "type": "object"
+      },
+      "FoodCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "probability"
+        ],
+        "title": "FoodCandidate",
+        "type": "object"
+      },
+      "FoodQuality": {
+        "additionalProperties": false,
+        "properties": {
+          "blur_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blur Score"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "height_px": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Px"
+          },
+          "mean_luminance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Luminance"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "width_px": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Px"
+          }
+        },
+        "required": [
+          "passed"
+        ],
+        "title": "FoodQuality",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MaskRLE": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "size": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Size",
+            "type": "array"
+          }
+        },
+        "required": [
+          "size",
+          "counts"
+        ],
+        "title": "MaskRLE",
+        "type": "object"
+      },
+      "NumericInterval": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "minimum": 0.0,
+            "title": "Estimate",
+            "type": "number"
+          },
+          "lower_90": {
+            "minimum": 0.0,
+            "title": "Lower 90",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "upper_90": {
+            "minimum": 0.0,
+            "title": "Upper 90",
+            "type": "number"
+          }
+        },
+        "required": [
+          "estimate",
+          "lower_90",
+          "upper_90",
+          "unit"
+        ],
+        "title": "NumericInterval",
+        "type": "object"
+      },
+      "NutritionPrediction": {
+        "additionalProperties": false,
+        "properties": {
+          "atwater_calories": {
+            "minimum": 0.0,
+            "title": "Atwater Calories",
+            "type": "number"
+          },
+          "atwater_consistent": {
+            "title": "Atwater Consistent",
+            "type": "boolean"
+          },
+          "atwater_relative_error": {
+            "minimum": 0.0,
+            "title": "Atwater Relative Error",
+            "type": "number"
+          },
+          "calories": {
+            "$ref": "#/components/schemas/NumericInterval"
+          },
+          "carbohydrate": {
+            "$ref": "#/components/schemas/NumericInterval"
+          },
+          "fat": {
+            "$ref": "#/components/schemas/NumericInterval"
+          },
+          "mass": {
+            "$ref": "#/components/schemas/NumericInterval"
+          },
+          "protein": {
+            "$ref": "#/components/schemas/NumericInterval"
+          }
+        },
+        "required": [
+          "mass",
+          "calories",
+          "carbohydrate",
+          "protein",
+          "fat",
+          "atwater_calories",
+          "atwater_relative_error",
+          "atwater_consistent"
+        ],
+        "title": "NutritionPrediction",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Research-only food segmentation, recognition, and nutrition estimation.",
+    "title": "RitmaGula Food AI Service",
+    "version": "0.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v2/food/analyze": {
+      "post": {
+        "operationId": "analyze_v2_food_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_v2_food_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodAnalyzeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Analyze",
+        "tags": [
+          "food"
+        ]
+      }
+    },
+    "/v2/health": {
+      "get": {
+        "operationId": "health_v2_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health V2 Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/v2/model": {
+      "get": {
+        "operationId": "model_metadata_v2_model_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Model Metadata V2 Model Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Model Metadata",
+        "tags": [
+          "operations"
+        ]
+      }
+    }
+  }
+}

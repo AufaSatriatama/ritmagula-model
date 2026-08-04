@@ -1,0 +1,269 @@
+{
+  "calibration": {
+    "nutrition_interval_scale": [
+      1.0,
+      1.1151498556137085,
+      0.6302584409713745,
+      1.1029120683670044,
+      0.806627631187439
+    ],
+    "recognition_temperature": 0.3806630384521379,
+    "reference_plate_diameter_cm": 25.0,
+    "unknown_entropy_threshold": 1.9673468742921063,
+    "unknown_probability_threshold": 0.2657625781904871
+  },
+  "classes": [
+    "bakso",
+    "bebek_betutu",
+    "gado_gado",
+    "gudeg",
+    "nasi_goreng",
+    "pempek",
+    "rawon",
+    "rendang",
+    "sate",
+    "soto"
+  ],
+  "clinical_use_allowed": false,
+  "commercial_use_allowed": false,
+  "data_qa": {
+    "cross_label_groups_excluded": 2,
+    "cross_label_samples_excluded": 5,
+    "near_duplicate_groups": 4919
+  },
+  "dataset_manifests": [
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\indonesian_food_mendeley.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\cgmacros.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nutrition5k_checkpoint.json"
+  ],
+  "deployment": {
+    "nutrition": {
+      "combined_food_model_bytes": 375140919,
+      "fp32_max_abs_drift": 7.331371307373047e-06,
+      "quantization": "not selected; fp32 bundle remains below 512 MB gate",
+      "runtime": "onnxruntime-cpu"
+    },
+    "parity": {
+      "fp32_max_abs_drift": 6.67572021484375e-06,
+      "quantization_error": "NotImplemented",
+      "selected": "fp32"
+    },
+    "runtime": "onnxruntime-cpu"
+  },
+  "evaluation": {
+    "dataset": "Indonesian Food Image (Mendeley fallback; In-TFK links deleted)",
+    "domain_shift_test": "not available; pHash-grouped held-out test",
+    "limitation": "Fallback images originated from reviewed web search and do not replace the planned In-TFK smartphone validation.",
+    "metrics": {
+      "calibration_temperature": 0.3806630384521379,
+      "ece": 0.04388816746417241,
+      "macro_f1": 0.6155507678153855,
+      "n_test": 1340,
+      "top1_accuracy": 0.6268656716417911,
+      "top3_accuracy": 0.8537313432835821
+    },
+    "nutrition": {
+      "data_qa": {
+        "rows_missing_image_file": 0,
+        "rows_missing_targets": 1553,
+        "rows_outlier_rejected": 50,
+        "rows_with_image": 3197
+      },
+      "metrics": {
+        "atwater_absolute_error_kcal": 33.42732238769531,
+        "mass": {
+          "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
+          "reported_nutrition5k_mae_g": 26.2,
+          "source": "frozen Nutrition5k checkpoint"
+        },
+        "n_test_images": 374,
+        "n_test_participants": 9,
+        "per_target": {
+          "calories": {
+            "bias": -230.86349487304688,
+            "coverage_90": 0.9224598930481284,
+            "mae": 293.5976257324219,
+            "mape": 0.7471925616264343
+          },
+          "carbohydrate": {
+            "bias": -27.724594116210938,
+            "coverage_90": 0.8957219251336899,
+            "mae": 32.45465087890625,
+            "mape": 0.869480550289154
+          },
+          "fat": {
+            "bias": -4.825432300567627,
+            "coverage_90": 0.9037433155080213,
+            "mae": 12.884224891662598,
+            "mape": 1.8786542415618896
+          },
+          "protein": {
+            "bias": -11.851205825805664,
+            "coverage_90": 0.9090909090909091,
+            "mae": 19.2434139251709,
+            "mape": 2.1385388374328613
+          }
+        }
+      },
+      "release_gates": {
+        "calorie_absolute_bias_lte_30": false,
+        "calorie_coverage_0_80_to_0_95": true,
+        "calorie_mae_lte_120": false,
+        "calorie_mape_lte_0_30": false,
+        "combined_model_weights_lte_512mb": true
+      },
+      "split": {
+        "calibration": {
+          "images": 328,
+          "participants": 9
+        },
+        "development": {
+          "images": 892,
+          "participants": 27
+        },
+        "test": {
+          "images": 374,
+          "participants": 9
+        }
+      },
+      "test_unlocked": true
+    },
+    "release_gates": {
+      "ece_lte_0_08": true,
+      "macro_f1_gte_0_75": false,
+      "top3_accuracy_gte_0_90": false
+    }
+  },
+  "files": {
+    "nutrition_ensemble": [
+      {
+        "bytes": 98172147,
+        "path": "nutrition_seed_17.onnx",
+        "sha256": "d54be6c7f4560f5ee5dd33af9647906a024526be5078aec093ef2aa8a6b81d70"
+      },
+      {
+        "bytes": 98172147,
+        "path": "nutrition_seed_43.onnx",
+        "sha256": "a777fd7c3a5f6627b77a6a4402e48b6e5ff4abe13cedc0dcef73fd281c76fda0"
+      },
+      {
+        "bytes": 98172147,
+        "path": "nutrition_seed_89.onnx",
+        "sha256": "ee09922f0c242519e05a5688fbadbeed59eb80e1acba06398df42a50222d0a87"
+      }
+    ],
+    "recognizer": {
+      "bytes": 80624478,
+      "path": "recognizer.onnx",
+      "sha256": "52b8246ac5c48b4770a45ffdea50091929b0d9fd9f13a7aa97e06448b9449a60"
+    },
+    "segmenter": null
+  },
+  "iteration_log": [
+    {
+      "name": "iteration_1_data_qa_baseline",
+      "outcome": "test gates failed; further tuning on this holdout prohibited",
+      "selection_rule": "calibration macro-F1 only; held-out test opened once after this configuration"
+    }
+  ],
+  "model_versions": {
+    "nutrition": "nutrition5k-cgmacros-heteroscedastic-2.0.0",
+    "recognizer": "indonesian-food-efficientnetv2s-2.0.0",
+    "segmenter": "unavailable"
+  },
+  "preprocessing": {
+    "nutrition": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "size": [
+        320,
+        320
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "recognizer": {
+      "center_crop": true,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "size": [
+        224,
+        224
+      ],
+      "resize_shorter": 243,
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "segmenter": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    }
+  },
+  "promotion": {
+    "nutrition": false,
+    "recognizer": false,
+    "research_api_fallback": "service_not_ready_no_promoted_food_component",
+    "segmenter": false
+  },
+  "schema_version": 2,
+  "synthetic": false,
+  "training": {
+    "batch_size": 16,
+    "epochs_requested": 3,
+    "image_size": 224,
+    "max_development_per_class": 200,
+    "non_generative_augmentation_only": true,
+    "nutrition": {
+      "cgmacros_targets": [
+        "calories",
+        "carbohydrate",
+        "protein",
+        "fat"
+      ],
+      "initialization": {
+        "compatible_tensors": 324,
+        "frozen_checkpoint_fraction": 1.0
+      },
+      "mass_branch": "frozen Nutrition5k; no CGMacros pseudo-label",
+      "non_generative_augmentation_only": true,
+      "seeds": [
+        17,
+        43,
+        89
+      ]
+    },
+    "seeds_trained": [
+      17
+    ],
+    "test_reuse_prohibited": true,
+    "test_unlocked_once": true,
+    "unfreeze_epoch_zero_based": 2
+  },
+  "warnings": [
+    "Massa berasal dari checkpoint Nutrition5k dan tidak dapat divalidasi pada CGMacros karena gram makanan tidak tersedia."
+  ]
+}

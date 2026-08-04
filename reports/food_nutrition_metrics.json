@@ -1,0 +1,66 @@
+{
+  "metrics": {
+    "n_test_images": 374,
+    "n_test_participants": 9,
+    "per_target": {
+      "calories": {
+        "mae": 293.5976257324219,
+        "mape": 0.7471925616264343,
+        "bias": -230.86349487304688,
+        "coverage_90": 0.9224598930481284
+      },
+      "carbohydrate": {
+        "mae": 32.45465087890625,
+        "mape": 0.869480550289154,
+        "bias": -27.724594116210938,
+        "coverage_90": 0.8957219251336899
+      },
+      "protein": {
+        "mae": 19.2434139251709,
+        "mape": 2.1385388374328613,
+        "bias": -11.851205825805664,
+        "coverage_90": 0.9090909090909091
+      },
+      "fat": {
+        "mae": 12.884224891662598,
+        "mape": 1.8786542415618896,
+        "bias": -4.825432300567627,
+        "coverage_90": 0.9037433155080213
+      }
+    },
+    "atwater_absolute_error_kcal": 33.42732238769531,
+    "mass": {
+      "source": "frozen Nutrition5k checkpoint",
+      "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
+      "reported_nutrition5k_mae_g": 26.2
+    }
+  },
+  "gates": {
+    "calorie_mae_lte_120": false,
+    "calorie_mape_lte_0_30": false,
+    "calorie_absolute_bias_lte_30": false,
+    "calorie_coverage_0_80_to_0_95": true,
+    "combined_model_weights_lte_512mb": true
+  },
+  "promoted": false,
+  "split": {
+    "development": {
+      "participants": 27,
+      "images": 892
+    },
+    "calibration": {
+      "participants": 9,
+      "images": 328
+    },
+    "test": {
+      "participants": 9,
+      "images": 374
+    }
+  },
+  "data_qa": {
+    "rows_with_image": 3197,
+    "rows_missing_targets": 1553,
+    "rows_missing_image_file": 0,
+    "rows_outlier_rejected": 50
+  }
+}

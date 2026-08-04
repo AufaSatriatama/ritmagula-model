@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "research_only": true,
+  "commercial_use_allowed": false,
+  "clinical_use_allowed": false,
+  "datasets": {
+    "uecfoodpixcomplete": {
+      "title": "UECFoodPixComplete (manual masks)",
+      "version": "2020-10-22",
+      "url": "https://mm.cs.uec.ac.jp/uecfoodpix/UECFOODPIXCOMPLETE.tar",
+      "filename": "UECFOODPIXCOMPLETE.tar",
+      "license": "Non-commercial research only",
+      "license_url": "https://mm.cs.uec.ac.jp/uecfoodpix/#agreement",
+      "citation_url": "https://mm.cs.uec.ac.jp/uecfoodpix/210110okamoto-ka_0.pdf",
+      "doi": null,
+      "expected_samples": 10000,
+      "extract": true,
+      "redistribution_allowed": false,
+      "synthetic": false,
+      "notes": "9,000 official train images and 1,000 official test images; 103 foreground classes plus background."
+    },
+    "intfk_professional": {
+      "title": "In-TFK professional-camera subset",
+      "version": "paper-release-2023",
+      "url": "https://www.dropbox.com/sh/88stvg9krafl7z8/AAC97IdMbHe7ksp8Cc8I08K2a?dl=1",
+      "filename": "intfk_professional.zip",
+      "license": "Availability statement in open-access paper; local research use only pending dataset-specific rights verification",
+      "license_url": "https://link.springer.com/article/10.1186/s40537-023-00728-1#data-availability",
+      "citation_url": "https://doi.org/10.1186/s40537-023-00728-1",
+      "doi": "10.1186/s40537-023-00728-1",
+      "expected_samples": 1644,
+      "extract": true,
+      "redistribution_allowed": false,
+      "synthetic": false,
+      "notes": "One of two public Dropbox folders cited by the paper; validate directory labels after extraction."
+    },
+    "intfk_smartphone": {
+      "title": "In-TFK smartphone subset",
+      "version": "paper-release-2023",
+      "url": "https://www.dropbox.com/sh/a59su6gmzocebw4/AAB0r8hz3Z7nV703Df_P7Emda?dl=1",
+      "filename": "intfk_smartphone.zip",
+      "license": "Availability statement in open-access paper; local research use only pending dataset-specific rights verification",
+      "license_url": "https://link.springer.com/article/10.1186/s40537-023-00728-1#data-availability",
+      "citation_url": "https://doi.org/10.1186/s40537-023-00728-1",
+      "doi": "10.1186/s40537-023-00728-1",
+      "expected_samples": 1020,
+      "extract": true,
+      "redistribution_allowed": false,
+      "synthetic": false,
+      "notes": "Second public Dropbox folder cited by the paper; intended for domain-shift evaluation."
+    },
+    "cgmacros": {
+      "title": "CGMacros",
+      "version": "1.0.0",
+      "url": "https://physionet.org/files/cgmacros/1.0.0/CGMacros_dateshifted365.zip",
+      "filename": "CGMacros_dateshifted365.zip",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://physionet.org/content/cgmacros/view-license/1.0.0/",
+      "citation_url": "https://physionet.org/content/cgmacros/1.0.0/",
+      "doi": "10.13026/8teq-qw13",
+      "expected_samples": 45,
+      "extract": true,
+      "redistribution_allowed": false,
+      "synthetic": false,
+      "notes": "45 participants, ten days, food images, calorie/macronutrient annotations, Fitbit, HbA1c and fasting glucose."
+    },
+    "indonesian_food_mendeley": {
+      "title": "Indonesian Food Image",
+      "version": "1",
+      "url": "https://data.mendeley.com/public-api/zip/vtjd68bmwt/download/1",
+      "filename": "indonesian_food_image_v1.zip",
+      "license": "CC BY 4.0",
+      "license_url": "https://data.mendeley.com/datasets/vtjd68bmwt/1",
+      "citation_url": "https://doi.org/10.17632/vtjd68bmwt.1",
+      "doi": "10.17632/vtjd68bmwt.1",
+      "expected_samples": null,
+      "extract": true,
+      "redistribution_allowed": true,
+      "synthetic": false,
+      "notes": "Ten manually reviewed Indonesian food classes. Images originated from web search; pHash grouping is mandatory. Used only because both In-TFK Dropbox links cited by the paper were deleted as of 2026-08-03."
+    }
+  },
+  "nhanes_cycles": {
+    "2011-2012": {
+      "suffix": "G",
+      "role": "development_and_calibration"
+    },
+    "2013-2014": {
+      "suffix": "H",
+      "role": "temporal_external_test"
+    }
+  },
+  "nhanes_components": [
+    "DEMO",
+    "BMX",
+    "GHB",
+    "GLU",
+    "DIQ",
+    "BPQ",
+    "DR1TOT",
+    "DR2TOT",
+    "PAXHD",
+    "PAXHR"
+  ]
+}

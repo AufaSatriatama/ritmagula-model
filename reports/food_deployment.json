@@ -1,0 +1,34 @@
+{
+  "metrics_recomputed": {
+    "n_test": 1340,
+    "macro_f1": 0.6211643741136388,
+    "top1_accuracy": 0.6298507462686567,
+    "top3_accuracy": 0.8574626865671642,
+    "ece": 0.04154426766027065
+  },
+  "data_qa": {
+    "near_duplicate_groups": 4919,
+    "cross_label_groups_excluded": 2,
+    "cross_label_samples_excluded": 5
+  },
+  "latency_ms_onnx_cpu_4_threads": {
+    "component": "experimental_recognizer_only",
+    "runs": 30,
+    "median": 38.426250001066364,
+    "p95": 39.579094990040176,
+    "target_p95_lte_3000": true
+  },
+  "full_food_pipeline_latency_assessable": false,
+  "full_food_pipeline_latency_reason": "segmenter/recognizer/nutrition combination is not promoted",
+  "memory_rss_bytes": {
+    "before": 806465536,
+    "after": 806465536,
+    "drift": 0
+  },
+  "artifact_onnx_bytes": 375140919,
+  "weight_gate_lte_512mb": true,
+  "figures": [
+    "food_recognition_confusion.png",
+    "food_recognition_reliability.png"
+  ]
+}

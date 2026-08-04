@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "n_test": 1340,
+    "macro_f1": 0.6155507678153855,
+    "top1_accuracy": 0.6268656716417911,
+    "top3_accuracy": 0.8537313432835821,
+    "ece": 0.04388816746417241,
+    "calibration_temperature": 0.3806630384521379
+  },
+  "gates": {
+    "macro_f1_gte_0_75": false,
+    "top3_accuracy_gte_0_90": false,
+    "ece_lte_0_08": true
+  }
+}

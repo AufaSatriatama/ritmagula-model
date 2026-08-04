@@ -1,0 +1,154 @@
+{
+  "profile": {
+    "age_years": 46,
+    "sex_at_birth": "female",
+    "height_cm": 165,
+    "weight_kg": 74,
+    "family_history_diabetes": true,
+    "hypertension": false
+  },
+  "observation_window_days": 14,
+  "days": [
+    {
+      "date": "2026-07-01",
+      "wear_hours": 13.5,
+      "steps": 6200,
+      "hourly_mims": [
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0
+      ],
+      "meals": [
+        {
+          "time": "12:45:00",
+          "calories_kcal": 680,
+          "carbohydrate_g": 88,
+          "protein_g": 28,
+          "fat_g": 23,
+          "sugar_g": 11,
+          "fiber_g": 7,
+          "provenance": {
+            "source": "food_cv",
+            "confirmed_by_user": true,
+            "source_version": "food-model-version-from-response"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-07-02",
+      "wear_hours": 13.5,
+      "steps": 6450,
+      "hourly_mims": [
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0
+      ],
+      "meals": [
+        {
+          "time": "12:45:00",
+          "calories_kcal": 680,
+          "carbohydrate_g": 88,
+          "protein_g": 28,
+          "fat_g": 23,
+          "sugar_g": 11,
+          "fiber_g": 7,
+          "provenance": {
+            "source": "food_cv",
+            "confirmed_by_user": true,
+            "source_version": "food-model-version-from-response"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-07-03",
+      "wear_hours": 13.5,
+      "steps": 6700,
+      "hourly_mims": [
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0
+      ],
+      "meals": [
+        {
+          "time": "12:45:00",
+          "calories_kcal": 680,
+          "carbohydrate_g": 88,
+          "protein_g": 28,
+          "fat_g": 23,
+          "sugar_g": 11,
+          "fiber_g": 7,
+          "provenance": {
+            "source": "food_cv",
+            "confirmed_by_user": true,
+            "source_version": "food-model-version-from-response"
+          }
+        }
+      ]
+    }
+  ]
+}

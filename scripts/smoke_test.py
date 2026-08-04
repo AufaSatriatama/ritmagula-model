@@ -1,3 +1,5 @@
+"""Native smoke test for the checksum-verified risk artifact and v2 contract."""
+
 from __future__ import annotations
 
 import json
@@ -7,35 +9,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ritmagula.engine import RiskEngine  # noqa: E402
-from ritmagula.schemas import RiskRequest  # noqa: E402
-
-
-def main() -> None:
-    engine = RiskEngine.from_path(ROOT / "artifacts" / "model.json")
-    complete = RiskRequest.model_validate_json(
-        (ROOT / "examples" / "complete_request.json").read_text(encoding="utf-8")
-    )
-    insufficient = RiskRequest.model_validate_json(
-        (ROOT / "examples" / "insufficient_request.json").read_text(encoding="utf-8")
-    )
-    first = engine.predict(complete)
-    second = engine.predict(insufficient)
-    assert first.status == "ok" and first.risk_probability is not None
-    assert first.clinical_use_allowed is False
-    assert second.status == "insufficient_data" and second.risk_probability is None
-    print(
-        json.dumps(
-            {
-                "complete": first.model_dump(mode="json"),
-                "insufficient": second.model_dump(mode="json"),
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-    )
+from ritmagula.risk_engine_v2 import RiskEngineV2  # noqa: E402
+from ritmagula.schemas import RiskRequestV2  # noqa: E402
 
 
 if __name__ == "__main__":
-    main()
-
+    engine = RiskEngineV2(ROOT / "artifacts" / "risk_v2")
+    complete = RiskRequestV2.model_validate_json(
+        (ROOT / "examples" / "risk_v2_complete.json").read_text(encoding="utf-8")
+    )
+    incomplete = RiskRequestV2.model_validate_json(
+        (ROOT / "examples" / "risk_v2_incomplete.json").read_text(encoding="utf-8")
+    )
+    complete_result = engine.predict(complete)
+    incomplete_result = engine.predict(incomplete)
+    assert complete_result.status == "ok"
+    assert not complete_result.clinical_use_allowed
+    assert incomplete_result.status == "abstained"
+    print(
+        json.dumps(
+            {"complete": complete_result.model_dump(mode="json"), "incomplete": incomplete_result.model_dump(mode="json")},
+            indent=2,
+        )
+    )

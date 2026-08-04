@@ -1,0 +1,177 @@
+{
+  "schema_version": 2,
+  "release": "2.0.0-research",
+  "synthetic": false,
+  "clinical_use_allowed": false,
+  "commercial_use_allowed": false,
+  "release_decision": "not_promoted_model_gates_failed",
+  "risk": {
+    "selected_model": "survey_weighted_lightgbm",
+    "promoted": false,
+    "release_gates": {
+      "auroc_dysglycemia_gte_0_75": false,
+      "calibration_slope_0_8_to_1_2": true,
+      "conformal_coverage_gte_0_90": true,
+      "ece_lte_0_05": true,
+      "sensitivity_gte_0_85": false,
+      "specificity_gte_0_40": true,
+      "subgroup_gap_lte_0_10_if_assessable": true
+    },
+    "temporal_external_test": {
+      "auroc_bootstrap_95": {
+        "lower_95": 0.696797218202511,
+        "replicates_valid": 1000,
+        "upper_95": 0.7487099146288002
+      },
+      "auroc_dysglycemia": 0.7222062107472143,
+      "brier_dysglycemia": 0.1725971492549419,
+      "calibration_slope": 0.8380688731793281,
+      "class_counts": {
+        "0": 2294,
+        "1": 587,
+        "2": 59
+      },
+      "conformal_coverage": 0.9425679402532593,
+      "confusion_matrix": [
+        [
+          1892,
+          392,
+          10
+        ],
+        [
+          349,
+          232,
+          6
+        ],
+        [
+          26,
+          28,
+          5
+        ]
+      ],
+      "ece_multiclass": 0.04084012128798292,
+      "mean_prediction_set_size": 1.596012674732095,
+      "n": 2940,
+      "sensitivity": 0.8419358423729563,
+      "sex_subgroup": {
+        "gate_assessable": true,
+        "groups": {
+          "1": {
+            "assessed": true,
+            "events": 310,
+            "sensitivity": 0.8508300214244553
+          },
+          "2": {
+            "assessed": true,
+            "events": 336,
+            "sensitivity": 0.8339377868148391
+          }
+        },
+        "max_sensitivity_gap": 0.016892234609616197
+      },
+      "specificity": 0.4503398578844633
+    }
+  },
+  "food_recognition": {
+    "promoted": false,
+    "metrics": {
+      "n_test": 1340,
+      "macro_f1": 0.6155507678153855,
+      "top1_accuracy": 0.6268656716417911,
+      "top3_accuracy": 0.8537313432835821,
+      "ece": 0.04388816746417241,
+      "calibration_temperature": 0.3806630384521379
+    },
+    "gates": {
+      "macro_f1_gte_0_75": false,
+      "top3_accuracy_gte_0_90": false,
+      "ece_lte_0_08": true
+    }
+  },
+  "food_nutrition": {
+    "metrics": {
+      "n_test_images": 374,
+      "n_test_participants": 9,
+      "per_target": {
+        "calories": {
+          "mae": 293.5976257324219,
+          "mape": 0.7471925616264343,
+          "bias": -230.86349487304688,
+          "coverage_90": 0.9224598930481284
+        },
+        "carbohydrate": {
+          "mae": 32.45465087890625,
+          "mape": 0.869480550289154,
+          "bias": -27.724594116210938,
+          "coverage_90": 0.8957219251336899
+        },
+        "protein": {
+          "mae": 19.2434139251709,
+          "mape": 2.1385388374328613,
+          "bias": -11.851205825805664,
+          "coverage_90": 0.9090909090909091
+        },
+        "fat": {
+          "mae": 12.884224891662598,
+          "mape": 1.8786542415618896,
+          "bias": -4.825432300567627,
+          "coverage_90": 0.9037433155080213
+        }
+      },
+      "atwater_absolute_error_kcal": 33.42732238769531,
+      "mass": {
+        "source": "frozen Nutrition5k checkpoint",
+        "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
+        "reported_nutrition5k_mae_g": 26.2
+      }
+    },
+    "gates": {
+      "calorie_mae_lte_120": false,
+      "calorie_mape_lte_0_30": false,
+      "calorie_absolute_bias_lte_30": false,
+      "calorie_coverage_0_80_to_0_95": true,
+      "combined_model_weights_lte_512mb": true
+    },
+    "promoted": false,
+    "split": {
+      "development": {
+        "participants": 27,
+        "images": 892
+      },
+      "calibration": {
+        "participants": 9,
+        "images": 328
+      },
+      "test": {
+        "participants": 9,
+        "images": 374
+      }
+    },
+    "data_qa": {
+      "rows_with_image": 3197,
+      "rows_missing_targets": 1553,
+      "rows_missing_image_file": 0,
+      "rows_outlier_rejected": 50
+    }
+  },
+  "food_segmenter": {
+    "promoted": false,
+    "reason": "UECFoodPixComplete experiment not executed in this release"
+  },
+  "deployment": {
+    "combined_onnx_bytes": 380099085,
+    "combined_onnx_lte_512mb": true,
+    "native_tests_required": true,
+    "native_pytest": {
+      "passed": 42,
+      "failed": 0
+    },
+    "docker_compose_runtime_verified": false,
+    "docker_limitation": "Docker executable unavailable in the build environment; files audited statically"
+  },
+  "next_valid_evidence": [
+    "fresh external Indonesian food recognition test (the published In-TFK links are deleted)",
+    "new prospective multisite Indonesian 14-day cohort with HbA1c/FPG labels",
+    "UECFoodPixComplete segmentation benchmark and promotion gate"
+  ]
+}

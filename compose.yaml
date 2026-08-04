@@ -1,20 +1,43 @@
 services:
-  risk-model:
+  risk-api:
     build:
       context: .
-    image: ritmagula-risk-model:0.1.0
+      dockerfile: Dockerfile.risk
+    image: ritmagula-risk-api:0.2.0
     ports:
-      - "${RITMAGULA_PORT:-8000}:8000"
+      - "${RITMAGULA_RISK_PORT:-8000}:8000"
     environment:
-      RITMAGULA_ENV: ${RITMAGULA_ENV:-development}
+      RITMAGULA_RISK_ARTIFACT_DIR: /app/artifacts/risk_v2
       RITMAGULA_API_KEY: ${RITMAGULA_API_KEY:-}
       RITMAGULA_ALLOWED_ORIGINS: ${RITMAGULA_ALLOWED_ORIGINS:-http://localhost:8080}
     read_only: true
     tmpfs:
-      - /tmp:size=16m,mode=1777
+      - /tmp:size=32m,mode=1777
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    mem_limit: 768m
+    cpus: 1.0
     restart: unless-stopped
 
+  food-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.food
+    image: ritmagula-food-api:0.2.0
+    ports:
+      - "${RITMAGULA_FOOD_PORT:-8001}:8001"
+    environment:
+      RITMAGULA_FOOD_ARTIFACT_DIR: /app/artifacts/food
+      RITMAGULA_API_KEY: ${RITMAGULA_API_KEY:-}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+    cpus: 4.0
+    restart: unless-stopped
