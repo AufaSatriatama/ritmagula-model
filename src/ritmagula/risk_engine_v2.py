@@ -26,7 +26,7 @@ class RiskArtifactError(RuntimeError):
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
-        while chunk := handle.read(8 * 1024 * 1024):
+        while chunk := handle.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -113,6 +113,7 @@ class RiskEngineV2:
             "selected_model": self.manifest["selected_model"],
             "clinical_use_allowed": False,
             "release_gates": self.manifest.get("release_gates", {}),
+            "promoted": bool(self.manifest.get("promoted_for_research_api", False)),
             "dataset_manifests": self.manifest["dataset_manifests"],
         }
 

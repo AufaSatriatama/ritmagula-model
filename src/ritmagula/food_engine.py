@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import uuid
 from pathlib import Path
 from typing import Any
@@ -13,10 +14,13 @@ import numpy as np
 from PIL import Image
 
 from .food_quality import DecodedImage
+from .mvp_food import FoodMvpEstimator, FoodProfileError
 from .schemas import (
     BoundingBox,
     FoodAnalyzeResponse,
     FoodCandidate,
+    FoodConfirmResponse,
+    FoodConfirmationRequest,
     MaskRLE,
     NumericInterval,
     NutritionPrediction,
@@ -34,7 +38,7 @@ class FoodArtifactError(RuntimeError):
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
-        while chunk := handle.read(8 * 1024 * 1024):
+        while chunk := handle.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -83,14 +87,18 @@ class _OnnxSession:
         except Exception as exc:
             raise FoodArtifactError(f"cannot load ONNX artifact: {path.name}") from exc
         self.input_name = self.session.get_inputs()[0].name
+        self.input_shape = self.session.get_inputs()[0].shape
 
     def run(self, tensor: np.ndarray) -> list[np.ndarray]:
         return self.session.run(None, {self.input_name: tensor})
 
 
 class FoodEngine:
-    def __init__(self, artifact_dir: str | Path):
+    def __init__(self, artifact_dir: str | Path, *, mode: str | None = None):
         self.root = Path(artifact_dir)
+        self.mode = mode or os.getenv("RITMAGULA_FOOD_MODE", "strict_research").strip().lower()
+        if self.mode not in {"strict_research", "mvp_assist"}:
+            raise FoodArtifactError("RITMAGULA_FOOD_MODE must be strict_research or mvp_assist")
         manifest_path = self.root / "manifest.json"
         try:
             self.manifest: dict[str, Any] = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -99,15 +107,47 @@ class FoodEngine:
         self._validate_manifest()
         files = self.manifest["files"]
         promotion = self.manifest.get("promotion", {})
-        self.segmenter = self._optional_session(files.get("segmenter")) if promotion.get("segmenter") else None
-        self.recognizer = self._optional_session(files.get("recognizer")) if promotion.get("recognizer") else None
-        nutrition_files = files.get("nutrition_ensemble", []) if promotion.get("nutrition") else []
-        self.nutrition = [self._session(item) for item in nutrition_files]
-        if not self.recognizer and not self.segmenter:
-            raise FoodArtifactError(
-                "food artifact has no promoted food-presence/recognition model; "
-                "nutrition-only serving is unsafe"
+        self.mvp_estimator: FoodMvpEstimator | None = None
+        if self.mode == "mvp_assist":
+            self.recognizer = self._optional_session(files.get("recognizer"))
+            use_segmenter = os.getenv("RITMAGULA_MVP_USE_SEGMENTER", "true").lower() in {
+                "1",
+                "true",
+                "yes",
+            }
+            segmenter_descriptor = (
+                files.get("mvp_segmenter")
+                or files.get("segmenter")
+                or self.manifest.get("segmentation_experiment", {}).get("artifact")
             )
+            self.segmenter = (
+                self._optional_experimental_session(segmenter_descriptor) if use_segmenter else None
+            )
+            self.nutrition = []
+            catalog_descriptor = files.get("mvp_nutrition_catalog")
+            catalog_path = (
+                self._descriptor_path(catalog_descriptor) if catalog_descriptor else None
+            )
+            self.mvp_estimator = FoodMvpEstimator(catalog_path)
+            if self.recognizer is None:
+                raise FoodArtifactError("MVP assist requires the real-data food recognizer artifact")
+        else:
+            self.segmenter = (
+                self._optional_session(files.get("segmenter")) if promotion.get("segmenter") else None
+            )
+            self.recognizer = (
+                self._optional_session(files.get("recognizer")) if promotion.get("recognizer") else None
+            )
+            nutrition_files = files.get("nutrition_ensemble", []) if promotion.get("nutrition") else []
+            self.nutrition = [self._session(item) for item in nutrition_files]
+            if not self.recognizer and not self.segmenter:
+                raise FoodArtifactError(
+                    "food artifact has no promoted food-presence/recognition model; "
+                    "nutrition-only serving is unsafe"
+                )
+
+    def _descriptor_path(self, descriptor: dict[str, Any]) -> Path:
+        return self.root / str(descriptor["path"]).replace("\\", "/")
 
     def _validate_manifest(self) -> None:
         if self.manifest.get("schema_version") != 2:
@@ -123,30 +163,91 @@ class FoodEngine:
             for descriptor in entries:
                 if descriptor is None:
                     continue
-                path = self.root / descriptor["path"]
+                path = self._descriptor_path(descriptor)
                 if not path.is_file():
                     raise FoodArtifactError(f"food artifact file missing: {path.name}")
                 if _sha256(path) != descriptor["sha256"]:
                     raise FoodArtifactError(f"food artifact checksum mismatch: {path.name}")
 
     def _session(self, descriptor: dict[str, Any]) -> _OnnxSession:
-        return _OnnxSession(self.root / descriptor["path"])
+        return _OnnxSession(self._descriptor_path(descriptor))
 
     def _optional_session(self, descriptor: dict[str, Any] | None) -> _OnnxSession | None:
         return None if descriptor is None else self._session(descriptor)
 
+    def _optional_experimental_session(
+        self, descriptor: dict[str, Any] | None
+    ) -> _OnnxSession | None:
+        if descriptor is None:
+            return None
+        path = self._descriptor_path(descriptor)
+        if not path.is_file():
+            return None
+        if _sha256(path) != descriptor.get("sha256"):
+            raise FoodArtifactError(f"experimental artifact checksum mismatch: {path.name}")
+        return _OnnxSession(path)
+
     @property
     def metadata(self) -> dict[str, Any]:
         return {
-            "model_versions": self.manifest["model_versions"],
+            "model_versions": self._active_model_versions(),
             "clinical_use_allowed": False,
+            "serving_mode": self.mode,
+            "evidence_grade": (
+                "experimental_assist" if self.mode == "mvp_assist" else "research_promoted"
+            ),
             "promotion": self.manifest.get("promotion", {}),
+            "release_gates": {
+                "segmenter": self.manifest.get("segmentation_experiment", {}).get(
+                    "release_gates", {}
+                ),
+                "recognizer": self.manifest.get("evaluation", {}).get("release_gates", {}),
+                "nutrition": self.manifest.get("evaluation", {})
+                .get("nutrition_calibration_iterations", {})
+                .get("calibration_proxy_gates", {}),
+            },
             "dataset_manifests": self.manifest["dataset_manifests"],
+            "nutrition_profile": (
+                self.mvp_estimator.public_catalog() if self.mvp_estimator is not None else None
+            ),
         }
 
-    def _preprocess(self, image: Image.Image, task: str) -> np.ndarray:
+    def _active_model_versions(self) -> dict[str, str]:
+        if getattr(self, "mode", "strict_research") == "mvp_assist":
+            return {
+                "segmenter": (
+                    "segformer-b0-uec-calibration-assist-1.0.0"
+                    if self.segmenter is not None
+                    else "unavailable"
+                ),
+                "recognizer": (
+                    f"{self.manifest.get('model_versions', {}).get('recognizer', 'unavailable')}-experimental-assist"
+                    if self.recognizer is not None
+                    else "unavailable"
+                ),
+                "nutrition": self.mvp_estimator.version if self.mvp_estimator else "unavailable",
+            }
+        promotion = self.manifest.get("promotion", {})
+        versions = self.manifest.get("model_versions", {})
+        return {
+            component: str(versions.get(component, "unavailable"))
+            if promotion.get(component, False)
+            else "not_promoted"
+            for component in ("segmenter", "recognizer", "nutrition")
+        }
+
+    def _preprocess(
+        self,
+        image: Image.Image,
+        task: str,
+        session: _OnnxSession | None = None,
+    ) -> np.ndarray:
         config = self.manifest["preprocessing"][task]
         height, width = config["size"]
+        if session is not None and len(session.input_shape) == 4:
+            model_height, model_width = session.input_shape[2:]
+            if isinstance(model_height, int) and isinstance(model_width, int):
+                height, width = model_height, model_width
         resize_shorter = config.get("resize_shorter")
         if resize_shorter:
             scale = float(resize_shorter) / min(image.size)
@@ -168,7 +269,12 @@ class FoodEngine:
     def _segment(self, decoded: DecodedImage) -> tuple[np.ndarray | None, BoundingBox | None]:
         if self.segmenter is None:
             return None, None
-        output = np.asarray(self.segmenter.run(self._preprocess(decoded.image, "segmenter"))[0])
+        tensor = self._preprocess(decoded.image, "segmenter", self.segmenter)
+        output = np.asarray(self.segmenter.run(tensor)[0])
+        config = self.manifest["preprocessing"]["segmenter"]
+        if config.get("horizontal_flip_tta", False):
+            flipped = np.asarray(self.segmenter.run(tensor[:, :, :, ::-1].copy())[0])
+            output = (output + flipped[:, :, :, ::-1]) / 2
         if output.ndim != 4:
             raise FoodArtifactError("segmenter output must be NCHW logits")
         mask_small = np.argmax(output[0], axis=0) != 0
@@ -191,7 +297,9 @@ class FoodEngine:
     def _recognize(self, image: Image.Image) -> tuple[list[FoodCandidate], bool]:
         if self.recognizer is None:
             return [], True
-        logits = np.asarray(self.recognizer.run(self._preprocess(image, "recognizer"))[0]).reshape(-1)
+        logits = np.asarray(
+            self.recognizer.run(self._preprocess(image, "recognizer", self.recognizer))[0]
+        ).reshape(-1)
         temperature = float(self.manifest["calibration"].get("recognition_temperature", 1.0))
         probabilities = _softmax(logits / temperature)
         classes = self.manifest["classes"]
@@ -213,7 +321,7 @@ class FoodEngine:
     def _predict_nutrition(self, image: Image.Image, plate_diameter_cm: float | None) -> NutritionPrediction | None:
         if not self.nutrition:
             return None
-        tensor = self._preprocess(image, "nutrition")
+        tensor = self._preprocess(image, "nutrition", self.nutrition[0])
         means: list[np.ndarray] = []
         variances: list[np.ndarray] = []
         for session in self.nutrition:
@@ -266,39 +374,70 @@ class FoodEngine:
             "Foto tunggal tidak menentukan diagnosis atau risiko diabetes.",
         ]
         warnings.extend(str(item) for item in self.manifest.get("warnings", []))
+        if self.mode == "mvp_assist":
+            warnings.extend(
+                [
+                    "Recognizer dan segmenter adalah candidate generators eksperimental, bukan model promoted.",
+                    "Nutrisi tidak dihitung dari foto; pengguna harus memilih label, porsi, dan modifier pada endpoint confirm.",
+                ]
+            )
         if not decoded.quality.passed:
             return FoodAnalyzeResponse(
                 request_id=request_id,
                 status="abstained",
                 quality=decoded.quality,
-                model_versions=self.manifest["model_versions"],
+                model_versions=self._active_model_versions(),
                 abstention_reasons=decoded.quality.flags,
                 warnings=warnings,
+                usage_mode=self.mode,
+                evidence_grade=(
+                    "experimental_assist" if self.mode == "mvp_assist" else "research_promoted"
+                ),
+                nutrition_profile_version=(
+                    self.mvp_estimator.version if self.mvp_estimator is not None else None
+                ),
             )
+        reasons: list[str] = []
         mask, box = self._segment(decoded)
         if mask is not None:
             foreground_fraction = float(np.mean(mask))
             if foreground_fraction < 0.01 or box is None:
-                return FoodAnalyzeResponse(
-                    request_id=request_id,
-                    status="abstained",
-                    quality=decoded.quality,
-                    mask=encode_binary_mask_rle(mask),
-                    model_versions=self.manifest["model_versions"],
-                    abstention_reasons=["no_food_region_detected"],
-                    warnings=warnings,
-                )
+                if self.mode == "strict_research":
+                    return FoodAnalyzeResponse(
+                        request_id=request_id,
+                        status="abstained",
+                        quality=decoded.quality,
+                        mask=encode_binary_mask_rle(mask),
+                        model_versions=self._active_model_versions(),
+                        abstention_reasons=["no_food_region_detected"],
+                        warnings=warnings,
+                    )
+                reasons.append("experimental_segmenter_no_region_using_full_image")
+                box = None
         crop = decoded.image.crop((box.x_min, box.y_min, box.x_max, box.y_max)) if box else decoded.image
         candidates, unknown = self._recognize(crop)
         nutrition = self._predict_nutrition(crop, plate_diameter_cm)
-        reasons: list[str] = []
         if unknown:
             reasons.append("unknown_food")
-        if self.segmenter is None:
-            reasons.append("segmenter_not_promoted")
-        if nutrition is None:
-            reasons.append("nutrition_model_not_promoted")
-        status = "ok" if not reasons else "partial"
+        suggestions = []
+        questions = []
+        if self.mode == "mvp_assist":
+            reasons.append("user_confirmation_required")
+            if self.segmenter is None:
+                reasons.append("experimental_segmenter_unavailable")
+            if candidates and self.mvp_estimator is not None:
+                suggestions = self.mvp_estimator.portion_suggestions(candidates[0].label)
+                questions = self.mvp_estimator.confirmation_questions(candidates[0].label)
+            nutrition = None
+            status = "partial"
+        else:
+            if self.segmenter is None:
+                reasons.append("segmenter_not_promoted")
+            if self.recognizer is None:
+                reasons.append("recognizer_not_promoted")
+            if nutrition is None:
+                reasons.append("nutrition_model_not_promoted")
+            status = "ok" if not reasons else "partial"
         return FoodAnalyzeResponse(
             request_id=request_id,
             status=status,
@@ -308,7 +447,26 @@ class FoodEngine:
             candidates=candidates,
             unknown_food=unknown,
             nutrition=nutrition,
-            model_versions=self.manifest["model_versions"],
+            model_versions=self._active_model_versions(),
             abstention_reasons=reasons,
             warnings=warnings,
+            usage_mode=self.mode,
+            evidence_grade=(
+                "experimental_assist" if self.mode == "mvp_assist" else "research_promoted"
+            ),
+            portion_suggestions=suggestions,
+            confirmation_questions=questions,
+            nutrition_profile_version=(
+                self.mvp_estimator.version if self.mvp_estimator is not None else None
+            ),
         )
+
+    def mvp_catalog(self) -> dict[str, Any]:
+        if self.mvp_estimator is None:
+            raise FoodProfileError("MVP assist mode is not enabled")
+        return self.mvp_estimator.public_catalog()
+
+    def confirm_mvp(self, request: FoodConfirmationRequest) -> FoodConfirmResponse:
+        if self.mvp_estimator is None:
+            raise FoodProfileError("MVP assist mode is not enabled")
+        return self.mvp_estimator.estimate(request, model_versions=self._active_model_versions())

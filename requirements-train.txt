@@ -10,3 +10,4 @@ datasets==4.0.0
 optuna==4.4.0
 imagehash==4.3.2
 shap==0.48.0
+pyarrow==21.0.0

@@ -1,0 +1,16 @@
+{
+  "calibration_selection": [
+    {
+      "auroc_dysglycemia": 0.7077278798535891,
+      "log_loss": 0.6406903974910293,
+      "name": "iteration_1_data_qa_baseline"
+    },
+    {
+      "auroc_dysglycemia": 0.6923328537026822,
+      "log_loss": 0.6660273784654358,
+      "name": "iteration_2_regularized"
+    }
+  ],
+  "chosen_iteration": "iteration_1_data_qa_baseline",
+  "temporal_test_locked": true
+}

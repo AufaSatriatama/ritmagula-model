@@ -624,6 +624,19 @@
             "title": "Taking Diabetes Medication",
             "type": "boolean"
           },
+          "waist_circumference_cm": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 50.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waist Circumference Cm"
+          },
           "weight_kg": {
             "maximum": 300.0,
             "minimum": 30.0,
@@ -1092,13 +1105,17 @@
         "in": "header",
         "name": "X-API-Key",
         "type": "apiKey"
+      },
+      "BearerJWT": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
   "info": {
     "description": "Research-only 14-day multimodal dysglycemia screening; not a diagnostic device.",
     "title": "RitmaGula AI Risk Service",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1145,6 +1162,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
           }
         ],
         "summary": "Model Metadata",
@@ -1192,6 +1212,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
           }
         ],
         "summary": "Predict V1",
@@ -1238,6 +1261,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
           }
         ],
         "summary": "Quality V1",
@@ -1269,6 +1295,37 @@
         ]
       }
     },
+    "/v2/metrics": {
+      "get": {
+        "operationId": "service_metrics_v2_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Service Metrics V2 Metrics Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
+          }
+        ],
+        "summary": "Service Metrics",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/v2/model": {
       "get": {
         "operationId": "model_metadata_v2_model_get",
@@ -1289,6 +1346,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
           }
         ],
         "summary": "Model Metadata",
@@ -1335,6 +1395,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "BearerJWT": []
           }
         ],
         "summary": "Predict V2",

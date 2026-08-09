@@ -1,0 +1,2 @@
+resumed segformer_b0 at epoch 2
+segformer_b0 epoch=2/8 loss=3.2602 seconds=24133.5 calibration={'miou': 0.15097349644487512, 'macro_dice': 0.2275870678629391, 'pixel_accuracy': 0.6770839084983312}

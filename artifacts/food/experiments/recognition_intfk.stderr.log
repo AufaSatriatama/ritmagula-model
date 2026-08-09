@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1285, in _try_get_data
+    data = self._data_queue.get(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\multiprocessing\reductions.py", line 560, in rebuild_storage_filename
+    storage = torch.UntypedStorage._new_shared_filename_cpu(manager, handle, size)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Couldn't open shared event: <torch_26216_751406731_234_event>, error code: <2>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\scripts\train_food_recognition.py", line 621, in <module>
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\scripts\train_food_recognition.py", line 472, in main
+    (reports / "food_recognition_frozen_candidate.json").write_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\scripts\train_food_recognition.py", line 311, in train_seed
+    f"seed={seed} epoch={epoch + 1}/{epochs} loss={running_loss / max(len(train_loader), 1):.4f} "
+                       ^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1492, in _next_data
+    idx, data = self._get_data()
+                ^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1454, in _get_data
+    success, data = self._try_get_data()
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MSI NOTEBOOK\Documents\Universitas Indonesia\datathon\datathon-sf2\model\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1298, in _try_get_data
+    raise RuntimeError(
+RuntimeError: DataLoader worker (pid(s) 33164, 26216) exited unexpectedly

@@ -113,6 +113,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-root", type=Path, default=PROJECT / "data")
     parser.add_argument("--artifact-dir", type=Path, default=PROJECT / "artifacts" / "risk_v2")
+    parser.add_argument(
+        "--report-path",
+        type=Path,
+        default=PROJECT / "reports" / "risk_metrics.json",
+        help="Explicit report target so locked experiments cannot overwrite the active release report.",
+    )
     parser.add_argument("--unlock-temporal-test", action="store_true", help="evaluate 2013-2014 only after configuration freeze")
     args = parser.parse_args()
     development = pd.read_csv(args.data_root / "processed" / "nhanes_g.csv")
@@ -233,6 +239,8 @@ def main() -> None:
             "descriptions": {
                 "age_years": "usia",
                 "bmi": "indeks massa tubuh",
+                "waist_circumference_cm": "lingkar pinggang",
+                "waist_to_height_ratio": "rasio lingkar pinggang terhadap tinggi",
                 "activity_mean": "aktivitas per jam rata-rata",
                 "calories_mean": "asupan energi harian terkonfirmasi",
                 "carbohydrate_mean": "asupan karbohidrat harian terkonfirmasi",
@@ -319,9 +327,8 @@ def main() -> None:
         manifest["promoted_for_research_api"] = False
 
     (artifact_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    reports = PROJECT / "reports"
-    reports.mkdir(parents=True, exist_ok=True)
-    (reports / "risk_metrics.json").write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.report_path.parent.mkdir(parents=True, exist_ok=True)
+    args.report_path.write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"artifact": str(artifact_dir), "metrics": metrics}, indent=2), flush=True)
 
 

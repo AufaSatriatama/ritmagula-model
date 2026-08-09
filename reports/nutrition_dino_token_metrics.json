@@ -1,0 +1,74 @@
+{
+  "model": "facebook/dinov2-small",
+  "feature_version": "dinov2-small-all-tokens-224-fp16-v1",
+  "synthetic": false,
+  "selection": {
+    "seed": 17,
+    "blend": 0.75,
+    "calibration": {
+      "n": 328,
+      "per_target": {
+        "calories": {
+          "mae": 207.6709747314453,
+          "mape": 0.7099336981773376,
+          "bias": -39.75685501098633
+        },
+        "carbohydrate": {
+          "mae": 24.039920806884766,
+          "mape": 1.259642481803894,
+          "bias": -11.326004981994629
+        },
+        "protein": {
+          "mae": 14.873031616210938,
+          "mape": 1.266516089439392,
+          "bias": -4.192598819732666
+        },
+        "fat": {
+          "mae": 12.05980110168457,
+          "mape": 1.4018219709396362,
+          "bias": -4.730232238769531
+        }
+      }
+    },
+    "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\artifacts\\food\\experiments\\nutrition_dino_token_seed_17.pt"
+  },
+  "all_seeds": [
+    {
+      "seed": 17,
+      "blend": 0.75,
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 207.6709747314453,
+            "mape": 0.7099336981773376,
+            "bias": -39.75685501098633
+          },
+          "carbohydrate": {
+            "mae": 24.039920806884766,
+            "mape": 1.259642481803894,
+            "bias": -11.326004981994629
+          },
+          "protein": {
+            "mae": 14.873031616210938,
+            "mape": 1.266516089439392,
+            "bias": -4.192598819732666
+          },
+          "fat": {
+            "mae": 12.05980110168457,
+            "mape": 1.4018219709396362,
+            "bias": -4.730232238769531
+          }
+        }
+      },
+      "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\artifacts\\food\\experiments\\nutrition_dino_token_seed_17.pt"
+    }
+  ],
+  "test_locked": true,
+  "data_qa": {
+    "rows_with_image": 3197,
+    "rows_missing_targets": 1553,
+    "rows_missing_image_file": 0,
+    "rows_outlier_rejected": 50
+  }
+}

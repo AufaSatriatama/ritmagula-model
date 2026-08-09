@@ -1,0 +1,76 @@
+{
+  "active": {
+    "food": {
+      "activated_at_utc": "2026-08-09T07:18:36+00:00",
+      "artifact": "food",
+      "assistive_use": true,
+      "component_promotion": {
+        "nutrition": false,
+        "recognizer": false,
+        "segmenter": false
+      },
+      "files_verified": 3,
+      "mode": "mvp_assist",
+      "model_versions": {
+        "nutrition": "tkpi-assist-2020-1.0.0",
+        "recognizer": "indonesian-food-efficientnetv2s-2.0.0-experimental-assist",
+        "segmenter": "segformer-b0-uec-calibration-assist-1.0.0"
+      },
+      "service": "food"
+    },
+    "risk": {
+      "activated_at_utc": "2026-08-09T02:56:52+00:00",
+      "artifact": "risk_v2",
+      "files_verified": 1,
+      "mode": "promoted",
+      "model_versions": {
+        "calibration": "weighted-platt-conformal-2.1.0",
+        "risk": "nhanes-stable-two-stage-logistic-2.1.0"
+      },
+      "service": "risk"
+    }
+  },
+  "history": [
+    {
+      "activated_at_utc": "2026-08-08T14:56:57+00:00",
+      "artifact": "risk_v2",
+      "files_verified": 3,
+      "mode": "research_fallback",
+      "model_versions": {
+        "calibration": "temperature-conformal-2.0.0",
+        "risk": "nhanes-lightgbm-ensemble-2.0.0"
+      },
+      "service": "risk"
+    },
+    {
+      "activated_at_utc": "2026-08-09T02:56:52+00:00",
+      "artifact": "risk_v2",
+      "files_verified": 1,
+      "mode": "promoted",
+      "model_versions": {
+        "calibration": "weighted-platt-conformal-2.1.0",
+        "risk": "nhanes-stable-two-stage-logistic-2.1.0"
+      },
+      "service": "risk"
+    },
+    {
+      "activated_at_utc": "2026-08-09T07:18:36+00:00",
+      "artifact": "food",
+      "assistive_use": true,
+      "component_promotion": {
+        "nutrition": false,
+        "recognizer": false,
+        "segmenter": false
+      },
+      "files_verified": 3,
+      "mode": "mvp_assist",
+      "model_versions": {
+        "nutrition": "tkpi-assist-2020-1.0.0",
+        "recognizer": "indonesian-food-efficientnetv2s-2.0.0-experimental-assist",
+        "segmenter": "segformer-b0-uec-calibration-assist-1.0.0"
+      },
+      "service": "food"
+    }
+  ],
+  "schema_version": 1
+}

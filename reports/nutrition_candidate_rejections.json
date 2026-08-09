@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "candidates": [
+    {
+      "name": "NutriIngredientNet v6",
+      "checkpoint_revision": "dcb5b69f4619f1734916b16ff7d7f0e286d6eef5",
+      "checkpoint_sha256": "fbd75c00fabd4834f91ef7a54bdd2506f6a09b3e5f65e5005868125edb2be9a2",
+      "license": "CC BY 4.0",
+      "decision": "rejected_before_evaluation",
+      "reason": "The required Depth Anything V2 pseudo-depth model was trained partly from synthetic labeled images, conflicting with this project's natural-data-only policy.",
+      "sources": [
+        "https://huggingface.co/arunapb/nutriingredientnet-v6",
+        "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf"
+      ],
+      "used_for_training_or_inference": false
+    }
+  ]
+}

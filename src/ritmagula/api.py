@@ -3,22 +3,42 @@
 from __future__ import annotations
 
 import os
-import uuid
+from functools import lru_cache
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Response, Security
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security import APIKeyHeader
 
 from . import __version__
 from .features import assess_quality
+from .operations import install_operational_controls
+from .release_control import ReleaseControlError, resolve_active_release
 from .risk_engine_v2 import RiskArtifactError, RiskEngineV2
 from .schemas import QualityCheck, RiskRequest, RiskRequestV2, RiskResponse, RiskResponseV2
+from .security import SecurityGuard
 
 
 def default_model_path() -> Path:
     configured = os.getenv("RITMAGULA_RISK_ARTIFACT_DIR") or os.getenv("RITMAGULA_MODEL_PATH")
-    return Path(configured) if configured else Path(__file__).resolve().parents[2] / "artifacts" / "risk_v2"
+    if configured:
+        return Path(configured)
+    project = Path(__file__).resolve().parents[2]
+    if os.getenv("RITMAGULA_USE_RELEASE_REGISTRY", "").lower() in {"1", "true", "yes"}:
+        try:
+            return resolve_active_release(
+                os.getenv("RITMAGULA_RELEASE_REGISTRY", project / "artifacts" / "release_registry.json"),
+                project / "artifacts",
+                "risk",
+            )
+        except ReleaseControlError as exc:
+            raise RuntimeError("cannot resolve active risk release") from exc
+    return project / "artifacts" / "risk_v2"
+
+
+@lru_cache(maxsize=4)
+def _cached_engine(artifact_dir: str) -> RiskEngineV2:
+    """Reuse immutable ONNX sessions across app factories in the same worker."""
+    return RiskEngineV2(artifact_dir)
 
 
 def create_app(
@@ -42,31 +62,24 @@ def create_app(
         allow_origins=origins,
         allow_credentials=False,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Request-ID"],
     )
+    guard = SecurityGuard.from_env()
+    metrics = install_operational_controls(
+        app,
+        service="risk-api",
+        max_content_length=2 * 1024 * 1024,
+        production=guard.settings.environment in {"staging", "production"},
+    )
+    app.state.security_guard = guard
     app.state.engine = engine
     app.state.model_error = None
     if engine is None:
         try:
-            app.state.engine = RiskEngineV2(model_path or default_model_path())
+            resolved = Path(model_path or default_model_path()).resolve()
+            app.state.engine = _cached_engine(str(resolved))
         except RiskArtifactError as exc:
             app.state.model_error = str(exc)
-
-    @app.middleware("http")
-    async def privacy_headers(request, call_next):
-        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        response.headers["X-Request-ID"] = response.headers.get("X-Request-ID", request_id)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response
-
-    api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
-
-    def authorize(provided: str | None = Security(api_key_header)) -> None:
-        expected = os.getenv("RITMAGULA_API_KEY", "")
-        if expected and provided != expected:
-            raise HTTPException(status_code=401, detail="invalid API key")
 
     def engine_or_503() -> RiskEngineV2:
         if app.state.engine is None:
@@ -74,9 +87,9 @@ def create_app(
         return app.state.engine
 
     @app.get("/", include_in_schema=False)
-    def root() -> dict[str, object]:
+    def root(request: Request) -> dict[str, object]:
         return {
-            "request_id": str(uuid.uuid4()),
+            "request_id": request.state.request_id,
             "service": "RitmaGula AI Risk Service",
             "version": __version__,
             "clinical_use_allowed": False,
@@ -84,29 +97,41 @@ def create_app(
 
     @app.get("/v2/health", tags=["operations"])
     @app.get("/v1/health", tags=["operations"])
-    def health(response: Response) -> dict[str, object]:
+    def health(request: Request, response: Response) -> dict[str, object]:
         ready = app.state.engine is not None
         if not ready:
             response.status_code = 503
         return {
-            "request_id": str(uuid.uuid4()),
+            "request_id": request.state.request_id,
             "status": "healthy" if ready else "not_ready",
             "ready": ready,
             "service_version": __version__,
             "clinical_use_allowed": False,
             "model_versions": app.state.engine.metadata["model_versions"] if ready else {},
+            "model_promoted": app.state.engine.metadata.get("promoted", False) if ready else False,
+            "serving_mode": (
+                "not_ready"
+                if not ready
+                else "promoted"
+                if app.state.engine.metadata.get("promoted", False)
+                else "research_fallback"
+            ),
             "error": app.state.model_error,
         }
 
-    @app.get("/v2/model", dependencies=[Depends(authorize)], tags=["operations"])
-    @app.get("/v1/model", dependencies=[Depends(authorize)], tags=["operations"])
-    def model_metadata(risk_engine: RiskEngineV2 = Depends(engine_or_503)) -> dict[str, object]:
-        return {"request_id": str(uuid.uuid4()), **risk_engine.metadata}
+    @app.get("/v2/model", dependencies=[Depends(guard)], tags=["operations"])
+    @app.get("/v1/model", dependencies=[Depends(guard)], tags=["operations"])
+    def model_metadata(request: Request, risk_engine: RiskEngineV2 = Depends(engine_or_503)) -> dict[str, object]:
+        return {"request_id": request.state.request_id, **risk_engine.metadata}
+
+    @app.get("/v2/metrics", dependencies=[Depends(guard)], tags=["operations"])
+    def service_metrics(request: Request) -> dict[str, object]:
+        return {"request_id": request.state.request_id, **metrics.snapshot()}
 
     @app.post(
         "/v2/risk/predict",
         response_model=RiskResponseV2,
-        dependencies=[Depends(authorize)],
+        dependencies=[Depends(guard)],
         tags=["screening-v2"],
     )
     def predict_v2(
@@ -115,6 +140,12 @@ def create_app(
         risk_engine: RiskEngineV2 = Depends(engine_or_503),
     ) -> RiskResponseV2:
         result = risk_engine.predict(request)
+        metrics.event(f"risk.status:{result.status}")
+        metrics.event(f"risk.prediction_set_size:{len(result.conformal_prediction_set)}")
+        for quality in result.modality_quality:
+            metrics.event(f"risk.window_usable:{str(quality.usable).lower()}")
+        for reason in result.abstention_reasons:
+            metrics.event(f"risk.abstention:{reason}")
         response.headers["X-Request-ID"] = result.request_id
         response.headers["X-Model-Version"] = result.model_versions.get("risk", "unknown")
         return result
@@ -122,7 +153,7 @@ def create_app(
     @app.post(
         "/v1/risk/quality",
         response_model=QualityCheck,
-        dependencies=[Depends(authorize)],
+        dependencies=[Depends(guard)],
         tags=["compatibility-v1"],
     )
     def quality_v1(request: RiskRequest) -> QualityCheck:
@@ -131,19 +162,20 @@ def create_app(
     @app.post(
         "/v1/risk/predict",
         response_model=RiskResponse,
-        dependencies=[Depends(authorize)],
+        dependencies=[Depends(guard)],
         tags=["compatibility-v1"],
         deprecated=True,
     )
     def predict_v1(
         request: RiskRequest,
+        http_request: Request,
         response: Response,
         risk_engine: RiskEngineV2 = Depends(engine_or_503),
     ) -> RiskResponse:
         # V1 lacks hourly MIMS and user-confirmed full nutrient provenance. Fabricating
         # those fields would be unsafe, so the adapter preserves the response schema
         # and explicitly abstains while clients migrate during this version.
-        request_id = str(uuid.uuid4())
+        request_id = http_request.state.request_id
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Model-Version"] = risk_engine.metadata["model_versions"].get("risk", "unknown")
         return RiskResponse(

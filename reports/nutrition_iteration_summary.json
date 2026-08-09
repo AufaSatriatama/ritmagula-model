@@ -1,0 +1,215 @@
+{
+  "synthetic": false,
+  "selection_basis": "CGMacros calibration participants only; test was not reopened for these candidates",
+  "iterations": [
+    {
+      "name": "dinov2_frozen_cls_extratrees",
+      "calibration": {
+        "mae": [
+          214.8416748046875,
+          24.87641143798828,
+          16.794572830200195,
+          12.909195899963379
+        ],
+        "mape": [
+          0.89118492603302,
+          1.8618907928466797,
+          2.4924838542938232,
+          2.387242555618286
+        ],
+        "bias": [
+          -2.7646124362945557,
+          -3.7182960510253906,
+          2.951185941696167,
+          0.13239598274230957
+        ]
+      },
+      "test_locked": true
+    },
+    {
+      "name": "dinov2_spatial_pooling_extratrees",
+      "calibration": {
+        "mae": [
+          214.48785298102985,
+          24.58331256776505,
+          18.067205962185735,
+          12.863547072119506
+        ],
+        "mape": [
+          0.9556859973372439,
+          1.8183387703271598,
+          2.8712953044856406,
+          2.5712862196314274
+        ],
+        "bias": [
+          -9.588217140921424,
+          -4.982970088057682,
+          2.225342378396554,
+          0.16211312439228276
+        ]
+      },
+      "test_locked": true
+    },
+    {
+      "name": "dinov2_spatial_token_head",
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 207.6709747314453,
+            "mape": 0.7099336981773376,
+            "bias": -39.75685501098633
+          },
+          "carbohydrate": {
+            "mae": 24.039920806884766,
+            "mape": 1.259642481803894,
+            "bias": -11.326004981994629
+          },
+          "protein": {
+            "mae": 14.873031616210938,
+            "mape": 1.266516089439392,
+            "bias": -4.192598819732666
+          },
+          "fat": {
+            "mae": 12.05980110168457,
+            "mape": 1.4018219709396362,
+            "bias": -4.730232238769531
+          }
+        }
+      },
+      "test_locked": true
+    },
+    {
+      "name": "dinov2_last_blocks_finetuned",
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 204.5380096435547,
+            "mape": 0.6778391599655151,
+            "bias": -50.313804626464844
+          },
+          "carbohydrate": {
+            "mae": 23.7640380859375,
+            "mape": 1.458807349205017,
+            "bias": -9.348767280578613
+          },
+          "protein": {
+            "mae": 14.522234916687012,
+            "mape": 1.1381020545959473,
+            "bias": -6.29377555847168
+          },
+          "fat": {
+            "mae": 11.710393905639648,
+            "mape": 1.3761500120162964,
+            "bias": -4.94734001159668
+          }
+        }
+      },
+      "test_locked": true
+    },
+    {
+      "name": "nutriconsistnet_last_stage_256",
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 266.6207275390625,
+            "mape": 0.8657427430152893,
+            "bias": -166.4307403564453
+          },
+          "carbohydrate": {
+            "mae": 30.651796340942383,
+            "mape": 1.5483264923095703,
+            "bias": -15.702692985534668
+          },
+          "protein": {
+            "mae": 19.28188133239746,
+            "mape": 3.0022172927856445,
+            "bias": -1.094813346862793
+          },
+          "fat": {
+            "mae": 13.162823677062988,
+            "mape": 1.8885517120361328,
+            "bias": -5.8989973068237305
+          }
+        }
+      },
+      "epochs_observed": 1,
+      "stopped_without_test": true,
+      "test_locked": true
+    },
+    {
+      "name": "nutriconsistnet_last_stage_320",
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 259.7984924316406,
+            "mape": 0.8999727964401245,
+            "bias": -121.61735534667969
+          },
+          "carbohydrate": {
+            "mae": 30.416744232177734,
+            "mape": 1.5972611904144287,
+            "bias": -15.24277400970459
+          },
+          "protein": {
+            "mae": 19.653669357299805,
+            "mape": 3.0452170372009277,
+            "bias": -0.6970811486244202
+          },
+          "fat": {
+            "mae": 13.518057823181152,
+            "mape": 1.944131851196289,
+            "bias": -5.486618995666504
+          }
+        }
+      },
+      "epochs_observed": 2,
+      "stopped_without_test": true,
+      "test_locked": true
+    }
+  ],
+  "selected_experimental_candidate": {
+    "name": "dinov2_last_blocks_finetuned",
+    "calibration": {
+      "n": 328,
+      "per_target": {
+        "calories": {
+          "mae": 204.5380096435547,
+          "mape": 0.6778391599655151,
+          "bias": -50.313804626464844
+        },
+        "carbohydrate": {
+          "mae": 23.7640380859375,
+          "mape": 1.458807349205017,
+          "bias": -9.348767280578613
+        },
+        "protein": {
+          "mae": 14.522234916687012,
+          "mape": 1.1381020545959473,
+          "bias": -6.29377555847168
+        },
+        "fat": {
+          "mae": 11.710393905639648,
+          "mape": 1.3761500120162964,
+          "bias": -4.94734001159668
+        }
+      }
+    },
+    "test_locked": true
+  },
+  "calibration_proxy_gates": {
+    "calorie_mae_lte_120": false,
+    "calorie_mape_lte_0_30": false,
+    "calorie_absolute_bias_lte_30": false
+  },
+  "release_decision": "not_promoted_calibration_far_below_prespecified_gate",
+  "test_locked_for_new_candidates": true,
+  "limitations": [
+    "CGMacros supplies meal totals but no measured food mass for each image.",
+    "A single uncontrolled RGB image does not identify hidden ingredients or depth reliably.",
+    "Nutrition remains an interval requiring user correction; it is excluded from risk inference until confirmed."
+  ]
+}

@@ -14,6 +14,8 @@ RISK_FEATURE_NAMES = [
     "age_years",
     "sex_male",
     "bmi",
+    "waist_circumference_cm",
+    "waist_to_height_ratio",
     "family_history_diabetes",
     "hypertension",
     *[f"activity_hour_{hour:02d}" for hour in range(24)],
@@ -33,6 +35,7 @@ RISK_FEATURE_NAMES = [
     "nutrition_missing",
     "family_history_missing",
     "hypertension_missing",
+    "waist_circumference_missing",
 ]
 
 
@@ -109,6 +112,16 @@ def extract_window_features(profile: RiskProfileV2, days: Sequence[RiskDayV2]) -
         "age_years": float(profile.age_years),
         "sex_male": float(profile.sex_at_birth.value == "male"),
         "bmi": float(bmi),
+        "waist_circumference_cm": (
+            float(profile.waist_circumference_cm)
+            if profile.waist_circumference_cm is not None
+            else float("nan")
+        ),
+        "waist_to_height_ratio": (
+            float(profile.waist_circumference_cm / profile.height_cm)
+            if profile.waist_circumference_cm is not None
+            else float("nan")
+        ),
         "family_history_diabetes": float(profile.family_history_diabetes)
         if profile.family_history_diabetes is not None
         else float("nan"),
@@ -130,6 +143,7 @@ def extract_window_features(profile: RiskProfileV2, days: Sequence[RiskDayV2]) -
         "nutrition_missing": float(not meal_days),
         "family_history_missing": float(profile.family_history_diabetes is None),
         "hypertension_missing": float(profile.hypertension is None),
+        "waist_circumference_missing": float(profile.waist_circumference_cm is None),
     }
     if list(features) != RISK_FEATURE_NAMES:
         raise RuntimeError("risk feature contract drift")

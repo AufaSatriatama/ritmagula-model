@@ -1,0 +1,33 @@
+{
+  "synthetic": false,
+  "dataset_manifest": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\indonesian_food_mendeley.json",
+  "scope": "seven overlapping coarse labels plus three unknown classes; not a 34-class replacement",
+  "sample_counts": {
+    "bakso": 100,
+    "bebek_betutu": 100,
+    "gado_gado": 100,
+    "gudeg": 100,
+    "nasi_goreng": 100,
+    "pempek": 100,
+    "rawon": 100,
+    "rendang": 100,
+    "sate": 100,
+    "soto": 100
+  },
+  "cross_dataset_phash_threshold": 4,
+  "cross_dataset_near_duplicates_excluded": 0,
+  "known_coarse": {
+    "n": 700,
+    "accuracy": 0.2042857142857143,
+    "macro_f1": 0.21321434715764412
+  },
+  "unknown_detection": {
+    "n_unknown": 300,
+    "recall": 0.96,
+    "known_acceptance_rate": 0.054285714285714284
+  },
+  "limitations": [
+    "The external dataset originated from reviewed web-search images and can contain label noise.",
+    "Only seven coarse In-TFK label groups overlap; the missing smartphone subset is still required for promotion."
+  ]
+}

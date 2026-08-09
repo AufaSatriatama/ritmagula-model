@@ -82,7 +82,7 @@ class HeteroscedasticNutritionRegressor(nn.Module):
 
 
 class CGMacrosNutritionRegressor(nn.Module):
-    """Nutrition5k mass model plus a CGMacros-calibrated four-target head.
+    """Nutrition5k mass-density model plus a CGMacros residual head.
 
     CGMacros does not provide measured food mass. The mass branch therefore remains
     frozen from the CC BY Nutrition5k checkpoint; calories and macronutrients are
@@ -101,7 +101,6 @@ class CGMacrosNutritionRegressor(nn.Module):
         self.backbone = backbone
         self.trunk = nn.Sequential(nn.Linear(2048, 512), nn.ReLU(), nn.Dropout(0.20))
         self.mass_head = nn.Linear(512, 1)
-        # Retained so the public checkpoint loads exactly; not used by the CG head.
         self.density_head = nn.Linear(512, 4)
         self.cg_head = nn.Linear(512, 8)
         self.register_buffer("mass_log_variance", torch.tensor([self.MASS_LOG_VARIANCE]))
@@ -130,12 +129,24 @@ class CGMacrosNutritionRegressor(nn.Module):
     def encode(self, images: Tensor) -> tuple[Tensor, Tensor]:
         features = self.backbone(images)
         latent = self.trunk(features)
-        mass = torch.clamp(self.mass_head(latent), min=1.0)
+        # NutriConsistNet v2 decomposes totals as mass * per-gram density.
+        # Softplus is required for both branches: it keeps outputs positive and,
+        # unlike a hard clamp, preserves the checkpoint's learned gradients.
+        mass = F.softplus(self.mass_head(latent)).clamp(min=1.0)
         return latent, mass
+
+    def pretrained_nutrients(self, latent: Tensor, mass: Tensor) -> Tensor:
+        """Return Nutrition5k totals in CGMacros order: kcal, carb, protein, fat."""
+        density = F.softplus(self.density_head(latent))
+        checkpoint_order = mass * density  # calories, fat, carbohydrate, protein
+        return checkpoint_order[:, [0, 2, 3, 1]]
 
     def predict_from_latent(self, latent: Tensor, mass: Tensor) -> Tensor:
         head = self.cg_head(latent)
-        nutrient_means = head[:, :4]
+        pretrained = self.pretrained_nutrients(latent, mass)
+        # Fine-tune log-residuals rather than discarding the real Nutrition5k
+        # signal and fitting an unconstrained head from the small CGMacros set.
+        nutrient_means = torch.log1p(pretrained) + head[:, :4]
         nutrient_log_variances = torch.clamp(head[:, 4:], -8, 6)
         mass_mean = torch.log1p(mass)
         mass_log_variance = self.mass_log_variance.expand(mass.shape[0], 1)
@@ -210,14 +221,20 @@ def build_deeplabv3_mobilenet(class_count: int, pretrained: bool = True) -> nn.M
     return OutputOnly(model)
 
 
-def build_segformer_b0(class_count: int, pretrained: bool = True) -> nn.Module:
+def build_segformer_b0(
+    class_count: int,
+    pretrained: bool = True,
+    checkpoint: str = "nvidia/segformer-b0-finetuned-ade-512-512",
+    local_files_only: bool = True,
+) -> nn.Module:
     from transformers import SegformerConfig, SegformerForSemanticSegmentation
 
     if pretrained:
         return SegformerForSemanticSegmentation.from_pretrained(
-            "nvidia/mit-b0",
+            checkpoint,
             num_labels=class_count,
             ignore_mismatched_sizes=True,
+            local_files_only=local_files_only,
         )
     return SegformerForSemanticSegmentation(SegformerConfig(num_labels=class_count))
 
@@ -231,3 +248,42 @@ def segmentation_logits(model: nn.Module, images: Tensor) -> Tensor:
     if isinstance(output, dict) and "out" in output:
         return output["out"]
     raise TypeError("unknown segmentation model output")
+
+
+def segmentation_training_loss(
+    logits: Tensor,
+    targets: Tensor,
+    class_weights: Tensor,
+    *,
+    dice_weight: float = 0.30,
+) -> tuple[Tensor, Tensor]:
+    """CE + foreground Dice at the model's native output resolution.
+
+    SegFormer predicts at one quarter of the input resolution. Upsampling all
+    103 score maps before constructing a one-hot target increases CPU memory and
+    work by roughly 16x. Nearest-neighbour downsampling of the categorical mask
+    gives the equivalent supervision grid while full-resolution evaluation is
+    still performed separately.
+    """
+    if targets.ndim != 3 or logits.ndim != 4:
+        raise ValueError("segmentation tensors must be BCHW logits and BHW targets")
+    if logits.shape[0] != targets.shape[0]:
+        raise ValueError("segmentation batch sizes do not match")
+    if logits.shape[-2:] != targets.shape[-2:]:
+        targets = F.interpolate(
+            targets.unsqueeze(1).float(),
+            size=logits.shape[-2:],
+            mode="nearest",
+        ).squeeze(1).long()
+    cross_entropy = F.cross_entropy(logits, targets, weight=class_weights)
+    probabilities = torch.softmax(logits, dim=1)
+    one_hot = F.one_hot(targets, num_classes=logits.shape[1]).permute(0, 3, 1, 2).float()
+    intersection = (probabilities[:, 1:] * one_hot[:, 1:]).sum(dim=(0, 2, 3))
+    denominator = (probabilities[:, 1:] + one_hot[:, 1:]).sum(dim=(0, 2, 3))
+    present = one_hot[:, 1:].sum(dim=(0, 2, 3)) > 0
+    dice_loss = (
+        1 - ((2 * intersection[present] + 1) / (denominator[present] + 1)).mean()
+        if torch.any(present)
+        else cross_entropy.new_zeros(())
+    )
+    return cross_entropy + dice_weight * dice_loss, dice_loss

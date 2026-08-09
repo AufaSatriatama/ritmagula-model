@@ -17,7 +17,7 @@
       "extract": true,
       "redistribution_allowed": false,
       "synthetic": false,
-      "notes": "9,000 official train images and 1,000 official test images; 103 foreground classes plus background."
+      "notes": "9,000 official train images and 1,000 official test images; verified mask values 0-102, with 0 treated as background."
     },
     "intfk_professional": {
       "title": "In-TFK professional-camera subset",
@@ -77,7 +77,22 @@
       "extract": true,
       "redistribution_allowed": true,
       "synthetic": false,
-      "notes": "Ten manually reviewed Indonesian food classes. Images originated from web search; pHash grouping is mandatory. Used only because both In-TFK Dropbox links cited by the paper were deleted as of 2026-08-03."
+      "notes": "Ten manually reviewed Indonesian food classes. Images originated from web search; pHash grouping is mandatory. Used for external coarse-label and unknown-recognition audit, not as a 34-class In-TFK replacement."
+    },
+    "tkpi_2020": {
+      "title": "Tabel Komposisi Pangan Indonesia 2020",
+      "version": "2020",
+      "url": "https://repository.kemkes.go.id/book/668",
+      "filename": "TKPI_2020.pdf",
+      "license": "Official government publication; redistribution rights not asserted",
+      "license_url": "https://repository.kemkes.go.id/book/668",
+      "citation_url": "https://repository.kemkes.go.id/book/668",
+      "doi": null,
+      "expected_samples": null,
+      "extract": false,
+      "redistribution_allowed": false,
+      "synthetic": false,
+      "notes": "Post-confirmation MVP nutrition reference only; exact and analog food mappings are disclosed and are not treated as photo ground truth."
     }
   },
   "nhanes_cycles": {

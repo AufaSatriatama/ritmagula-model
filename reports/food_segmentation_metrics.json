@@ -1,0 +1,223 @@
+{
+  "artifact": {
+    "bytes": 15211424,
+    "path": "experiments\\segformer_b0.onnx",
+    "sha256": "a4cab06f62b9f5ce0a440cd97dd527ec05f9218db75059dec655afa1a7023868"
+  },
+  "candidate_calibration_metrics": {
+    "segformer_b0": {
+      "macro_dice": 0.6343486123467662,
+      "miou": 0.4845195075549914,
+      "pixel_accuracy": 0.8097343585796032
+    }
+  },
+  "iteration_summary": {
+    "best_single_pass_calibration": {
+      "calibration": {
+        "macro_dice": 0.624699584553038,
+        "miou": 0.4745344495122052,
+        "pixel_accuracy": 0.8044027820482839
+      },
+      "epoch": 12,
+      "loss": 0.7532,
+      "seconds": 1433.4,
+      "source_log": "segmentation_restart_train.stdout.log"
+    },
+    "calibration_proxy_gates": {
+      "macro_dice_gte_0_60": true,
+      "miou_gte_0_50": false
+    },
+    "deployment_tta_calibration": {
+      "macro_dice": 0.6343486123467662,
+      "miou": 0.4845195075549914,
+      "pixel_accuracy": 0.8097343585796032
+    },
+    "epoch_history": [
+      {
+        "calibration": {
+          "macro_dice": 0.2275870678629391,
+          "miou": 0.15097349644487512,
+          "pixel_accuracy": 0.6770839084983312
+        },
+        "epoch": 2,
+        "loss": 3.2602,
+        "seconds": 24133.5,
+        "source_log": "segmentation_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.4031399291659234,
+          "miou": 0.282539394435298,
+          "pixel_accuracy": 0.7368098651578667
+        },
+        "epoch": 3,
+        "loss": 2.3826,
+        "seconds": 2135.2,
+        "source_log": "segmentation_native_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.4623278008053278,
+          "miou": 0.3307908769740326,
+          "pixel_accuracy": 0.7523946036080122
+        },
+        "epoch": 4,
+        "loss": 1.979,
+        "seconds": 1477.1,
+        "source_log": "segmentation_native_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.5092492482608856,
+          "miou": 0.3678407553320353,
+          "pixel_accuracy": 0.769928564958368
+        },
+        "epoch": 5,
+        "loss": 1.6214,
+        "seconds": 1323.9,
+        "source_log": "segmentation_native_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.561582341764131,
+          "miou": 0.41418857582706553,
+          "pixel_accuracy": 0.7887974617134088
+        },
+        "epoch": 6,
+        "loss": 1.3783,
+        "seconds": 1301.0,
+        "source_log": "segmentation_native_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.5763221116246122,
+          "miou": 0.4297060827478276,
+          "pixel_accuracy": 0.7908814536670535
+        },
+        "epoch": 7,
+        "loss": 1.2099,
+        "seconds": 1314.3,
+        "source_log": "segmentation_native_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.6068093325655352,
+          "miou": 0.45833109892869267,
+          "pixel_accuracy": 0.7988668302210366
+        },
+        "epoch": 8,
+        "loss": 0.9909,
+        "seconds": 1264.7,
+        "source_log": "segmentation_restart_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.6131158034181686,
+          "miou": 0.463858142221888,
+          "pixel_accuracy": 0.7968346256726949
+        },
+        "epoch": 9,
+        "loss": 0.9087,
+        "seconds": 1286.5,
+        "source_log": "segmentation_restart_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.6134842258088657,
+          "miou": 0.46184818592953863,
+          "pixel_accuracy": 0.7988648115046714
+        },
+        "epoch": 10,
+        "loss": 0.8239,
+        "seconds": 1288.9,
+        "source_log": "segmentation_restart_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.6230284012029306,
+          "miou": 0.4724573793353983,
+          "pixel_accuracy": 0.805214554137507
+        },
+        "epoch": 11,
+        "loss": 0.7707,
+        "seconds": 1307.9,
+        "source_log": "segmentation_restart_train.stdout.log"
+      },
+      {
+        "calibration": {
+          "macro_dice": 0.624699584553038,
+          "miou": 0.4745344495122052,
+          "pixel_accuracy": 0.8044027820482839
+        },
+        "epoch": 12,
+        "loss": 0.7532,
+        "seconds": 1433.4,
+        "source_log": "segmentation_restart_train.stdout.log"
+      }
+    ],
+    "iterations": [
+      {
+        "epochs_observed": [
+          2
+        ],
+        "name": "full_resolution_loss_initialization"
+      },
+      {
+        "epochs_observed": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "name": "native_logit_loss"
+      },
+      {
+        "epochs_observed": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "horizontal_flip_tta": true,
+        "name": "calibration_only_lr_restart_and_deployment_tta",
+        "restart_learning_rate": 3e-05
+      }
+    ],
+    "official_test_locked": true,
+    "release_decision": "not_promoted_calibration_miou_below_prespecified_gate",
+    "selection_basis": "UECFoodPixComplete calibration split only; official test remains locked",
+    "synthetic": false
+  },
+  "onnx_parity_max_abs": 4.291534423828125e-06,
+  "release_gates": {
+    "calibration_candidate_ready": false,
+    "full_dataset_evaluation": true,
+    "macro_dice_gte_0_60": false,
+    "miou_gte_0_50": false,
+    "official_test_unlocked": false
+  },
+  "resource_limited": false,
+  "sample_counts": {
+    "calibration": 1353,
+    "development": 7647,
+    "test": 0
+  },
+  "selected": "segformer_b0",
+  "test_metrics": null,
+  "test_reuse_prohibited": false,
+  "training": {
+    "batch_size": 8,
+    "class_weighting": "inverse-sqrt development pixels; background capped at 0.25",
+    "epochs": 12,
+    "horizontal_flip_tta": true,
+    "input_size": 256,
+    "iteration_summary": "reports\\food_segmentation_iterations.json",
+    "loss_resolution": "native model logits; masks downsampled with nearest neighbour",
+    "pretraining": "nvidia/segformer-b0-finetuned-ade-512-512",
+    "restart_learning_rate": 3e-05,
+    "warmup_epochs": 1,
+    "workers": 2
+  }
+}

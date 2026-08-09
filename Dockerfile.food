@@ -3,7 +3,9 @@ FROM python:3.12.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src \
-    RITMAGULA_FOOD_ARTIFACT_DIR=/app/artifacts/food
+    RITMAGULA_FOOD_ARTIFACT_DIR=/app/artifacts/food \
+    RITMAGULA_FOOD_MODE=mvp_assist \
+    RITMAGULA_MVP_USE_SEGMENTER=true
 
 WORKDIR /app
 RUN addgroup --system ritmagula && adduser --system --ingroup ritmagula ritmagula
@@ -17,4 +19,4 @@ USER ritmagula
 EXPOSE 8001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
   CMD python -c "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8001/v2/health',timeout=2)); raise SystemExit(0 if d.get('ready') else 1)"
-CMD ["python", "-m", "uvicorn", "ritmagula.food_api:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1", "--no-server-header", "--no-access-log"]
+CMD ["python", "-m", "uvicorn", "ritmagula.food_api:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1", "--limit-concurrency", "8", "--timeout-keep-alive", "5", "--no-server-header", "--no-access-log"]

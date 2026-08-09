@@ -1,0 +1,16 @@
+{
+  "dataset": "Tabel Komposisi Pangan Indonesia 2020",
+  "version": "2020",
+  "synthetic": false,
+  "source_url": "https://repository.kemkes.go.id/book/668",
+  "download_url": "https://drive.google.com/file/d/1qJZO-Bz1PVHcxWd7Gj_4CPW72gNH_LRo/view",
+  "doi": null,
+  "publisher": "Kementerian Kesehatan Republik Indonesia",
+  "license": "Official government publication; redistribution rights not asserted. Raw PDF is excluded from Git.",
+  "accessed_at_utc": "2026-08-09T06:43:57Z",
+  "sha256": "cc4f26dd7612222d0e5d458d52ed8275a16e045d4038536ff08296304de6c12b",
+  "bytes": 6270131,
+  "sample_count": 1,
+  "local_path": "data/raw/tkpi/TKPI_2020.pdf",
+  "use": "Reference nutrient priors for user-confirmed MVP portions; exact and analog mappings are explicitly distinguished."
+}

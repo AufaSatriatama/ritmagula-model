@@ -8,7 +8,7 @@ import json
 import math
 import shutil
 import sys
-from dataclasses import dataclass
+import time
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +20,7 @@ sys.path.insert(0, str(PROJECT / "src"))
 
 from ritmagula.calibration import expected_calibration_error, fit_temperature, softmax  # noqa: E402
 from ritmagula.food_models import EfficientNetV2Recognizer  # noqa: E402
+from ritmagula.intfk import PreparedInTFKSample as Sample, load_prepared_intfk  # noqa: E402
 from ritmagula.provenance import load_natural_manifest  # noqa: E402
 from ritmagula.splitting import (  # noqa: E402
     assert_no_group_leakage,
@@ -31,13 +32,6 @@ from ritmagula.splitting import (  # noqa: E402
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 SEEDS = [17, 43, 89]
-
-
-@dataclass(frozen=True)
-class Sample:
-    path: Path
-    label: str
-    domain: str
 
 
 def sha256(path: Path) -> str:
@@ -179,6 +173,9 @@ def train_seed(
     max_development_per_class: int,
     unfreeze_epoch: int,
     batch_size: int,
+    workers: int,
+    checkpoint_dir: Path,
+    resume: bool,
 ):
     import torch
     from torch.utils.data import DataLoader
@@ -200,41 +197,125 @@ def train_seed(
         development = limited
     if len(calibration) < len(classes):
         raise ValueError("calibration split is too small after smartphone holdout")
-    train_loader = DataLoader(FoodDataset(development, class_to_index, True, image_size), batch_size=batch_size, shuffle=True, num_workers=0)
-    calibration_loader = DataLoader(FoodDataset(calibration, class_to_index, False, image_size), batch_size=batch_size, shuffle=False, num_workers=0)
+    train_loader = DataLoader(
+        FoodDataset(development, class_to_index, True, image_size),
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=workers,
+        persistent_workers=workers > 0,
+    )
+    calibration_loader = DataLoader(
+        FoodDataset(calibration, class_to_index, False, image_size),
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=workers,
+        persistent_workers=workers > 0,
+    )
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = EfficientNetV2Recognizer(len(classes), pretrained=True).to(device)
     model.freeze_backbone()
+    class_counts = np.bincount(
+        [class_to_index[sample.label] for sample in development], minlength=len(classes)
+    )
+    loss_weights = np.sqrt(class_counts.sum() / np.maximum(class_counts, 1))
+    loss_weights /= np.mean(loss_weights)
+    loss_weights_tensor = torch.tensor(loss_weights, dtype=torch.float32, device=device)
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": model.network.features.parameters(), "lr": 3e-5},
+            {"params": model.network.classifier.parameters(), "lr": 2e-4},
+        ],
+        weight_decay=1e-3,
+    )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=max(epochs * len(train_loader), 1), eta_min=3e-6
+    )
     best_state = None
     best_f1 = -1.0
     patience = 0
-    for epoch in range(epochs):
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    run_key = f"recognizer_{seed}_{image_size}_{len(development)}_{len(calibration)}"
+    latest_path = checkpoint_dir / f"{run_key}_latest.pt"
+    best_path = checkpoint_dir / f"{run_key}_best.pt"
+    start_epoch = 0
+    if resume and latest_path.is_file():
+        saved = torch.load(latest_path, map_location="cpu", weights_only=False)
+        expected = {
+            "seed": seed,
+            "image_size": image_size,
+            "development_count": len(development),
+            "calibration_count": len(calibration),
+            "unfreeze_epoch": unfreeze_epoch,
+        }
+        if saved.get("configuration") != expected:
+            raise ValueError(f"recognizer resume configuration mismatch: {latest_path}")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        scheduler.load_state_dict(saved["scheduler"])
+        best_f1 = float(saved["best_f1"])
+        start_epoch = int(saved["epoch"]) + 1
+        patience = int(saved["patience"])
+        if start_epoch >= unfreeze_epoch:
+            model.unfreeze_last_stage()
+        print(f"resumed recognizer seed={seed} at epoch={start_epoch + 1}", flush=True)
+    for epoch in range(start_epoch, epochs):
         if epoch == unfreeze_epoch:
             model.unfreeze_last_stage()
-        optimizer = torch.optim.AdamW(
-            [parameter for parameter in model.parameters() if parameter.requires_grad],
-            lr=2e-4 if epoch < unfreeze_epoch else 3e-5,
-            weight_decay=1e-3,
-        )
+        started = time.perf_counter()
+        running_loss = 0.0
         model.train()
         for images, targets in train_loader:
             optimizer.zero_grad(set_to_none=True)
             output = model(images.to(device))
-            loss = torch.nn.functional.cross_entropy(output, targets.to(device), label_smoothing=0.05)
+            loss = torch.nn.functional.cross_entropy(
+                output,
+                targets.to(device),
+                weight=loss_weights_tensor,
+                label_smoothing=0.05,
+            )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             optimizer.step()
+            scheduler.step()
+            running_loss += float(loss.detach().cpu())
         logits, labels = infer(model, calibration_loader, device)
         score = f1_score(labels, np.argmax(logits, axis=1), average="macro")
         if score > best_f1 + 1e-4:
             best_f1 = float(score)
-            best_state = {name: value.detach().cpu().clone() for name, value in model.state_dict().items()}
+            torch.save(
+                {name: value.detach().cpu() for name, value in model.state_dict().items()},
+                best_path,
+            )
             patience = 0
         else:
             patience += 1
-        print(f"seed={seed} epoch={epoch + 1} calibration_macro_f1={score:.4f}", flush=True)
+        torch.save(
+            {
+                "epoch": epoch,
+                "model": {name: value.detach().cpu() for name, value in model.state_dict().items()},
+                "optimizer": optimizer.state_dict(),
+                "scheduler": scheduler.state_dict(),
+                "best_f1": best_f1,
+                "patience": patience,
+                "configuration": {
+                    "seed": seed,
+                    "image_size": image_size,
+                    "development_count": len(development),
+                    "calibration_count": len(calibration),
+                    "unfreeze_epoch": unfreeze_epoch,
+                },
+            },
+            latest_path,
+        )
+        print(
+            f"seed={seed} epoch={epoch + 1}/{epochs} loss={running_loss / max(len(train_loader), 1):.4f} "
+            f"seconds={time.perf_counter() - started:.1f} calibration_macro_f1={score:.4f}",
+            flush=True,
+        )
         if patience >= 3:
             break
+    if best_path.is_file():
+        best_state = torch.load(best_path, map_location="cpu", weights_only=True)
     if best_state is None:
         raise RuntimeError("recognition training did not produce a state")
     model.load_state_dict(best_state)
@@ -295,32 +376,44 @@ def main() -> None:
     )
     parser.add_argument("--unfreeze-epoch", type=int, default=2, help="zero-based epoch to unfreeze the final EfficientNet stages")
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--iteration-name", default="iteration_1_data_qa_baseline")
     parser.add_argument("--unlock-test", action="store_true", help="evaluate held-out images only after configuration freeze")
     args = parser.parse_args()
-    intfk_paths = [
-        args.data_root / "manifests" / "intfk_professional.json",
-        args.data_root / "manifests" / "intfk_smartphone.json",
-    ]
-    if all(path.is_file() for path in intfk_paths):
-        professional_manifest = load_natural_manifest(intfk_paths[0])
-        smartphone_manifest = load_natural_manifest(intfk_paths[1])
-        samples = scan_intfk(Path(professional_manifest["extracted_path"]), "professional")
-        samples += scan_intfk(Path(smartphone_manifest["extracted_path"]), "smartphone")
-        source_manifests = [str(path.resolve()) for path in intfk_paths]
-        smartphone_holdout = True
-        dataset_name = "In-TFK"
+    professional_path = args.data_root / "manifests" / "intfk_professional.json"
+    smartphone_path = args.data_root / "manifests" / "intfk_smartphone.json"
+    prepared_splits: list[str] | None = None
+    if professional_path.is_file():
+        professional_manifest = load_natural_manifest(professional_path)
+        if professional_manifest.get("index_path"):
+            samples, prepared_splits, data_qa = load_prepared_intfk(professional_manifest)
+            source_manifests = [str(professional_path.resolve())]
+            smartphone_holdout = False
+            dataset_name = "In-TFK professional (Kaggle transport v3; pHash-grouped)"
+        elif smartphone_path.is_file():
+            smartphone_manifest = load_natural_manifest(smartphone_path)
+            samples = scan_intfk(Path(professional_manifest["extracted_path"]), "professional")
+            samples += scan_intfk(Path(smartphone_manifest["extracted_path"]), "smartphone")
+            source_manifests = [str(professional_path.resolve()), str(smartphone_path.resolve())]
+            smartphone_holdout = True
+            dataset_name = "In-TFK"
+        else:
+            raise ValueError("In-TFK professional manifest requires an audited index or smartphone manifest")
     else:
         fallback_path = args.data_root / "manifests" / "indonesian_food_mendeley.json"
         fallback_manifest = load_natural_manifest(fallback_path)
         samples = scan_intfk(Path(fallback_manifest["extracted_path"]), "web_search_reviewed")
         source_manifests = [str(fallback_path.resolve())]
         smartphone_holdout = False
-        dataset_name = "Indonesian Food Image (Mendeley fallback; In-TFK links deleted)"
+        dataset_name = "Indonesian Food Image (explicit Mendeley fallback if prepared In-TFK is unavailable)"
     classes = sorted({sample.label for sample in samples})
     if not 8 <= len(classes) <= 40:
         raise ValueError(f"unexpected Indonesian food class count: {len(classes)}")
-    splits, data_qa = build_splits(samples, smartphone_holdout)
+    if prepared_splits is None:
+        splits, data_qa = build_splits(samples, smartphone_holdout)
+    else:
+        splits = prepared_splits
     split_counts = {
         name: splits.count(name)
         for name in ["development", "calibration", "test", "excluded_label_conflict"]
@@ -342,6 +435,9 @@ def main() -> None:
                 args.max_development_per_class,
                 args.unfreeze_epoch,
                 args.batch_size,
+                args.workers,
+                args.artifact_dir / "experiments" / "checkpoints",
+                args.resume,
             )
         )
     best_model, best_cal_f1 = max(trained, key=lambda item: item[1])
@@ -392,6 +488,10 @@ def main() -> None:
         "macro_f1_gte_0_75": metrics["macro_f1"] >= 0.75,
         "top3_accuracy_gte_0_90": metrics["top3_accuracy"] >= 0.90,
         "ece_lte_0_08": metrics["ece"] <= 0.08,
+        "independent_capture_or_domain_shift_test": bool(
+            smartphone_holdout
+            or data_qa.get("independent_capture_burst_test_available", False)
+        ),
     }
     args.artifact_dir.mkdir(parents=True, exist_ok=True)
     export_input = next(iter(test_loader))[0][:4].numpy().astype(np.float32)
@@ -442,7 +542,17 @@ def main() -> None:
             "release_gates": gates,
             "dataset": dataset_name,
             "domain_shift_test": "In-TFK smartphone" if smartphone_holdout else "not available; pHash-grouped held-out test",
-            "limitation": "Fallback images originated from reviewed web search and do not replace the planned In-TFK smartphone validation." if not smartphone_holdout else "",
+            "limitation": (
+                "The pHash-held-out professional score is not an independent deployment estimate: "
+                "64 of 66 sequential multi-angle capture-burst proxies cross the reconstructed splits. "
+                "The paper's 1,020-image smartphone subset is not present in the public transport archive."
+                if data_qa.get("independent_capture_burst_test_available") is False
+                else ""
+            ),
+            "test_score_valid_for_promotion": bool(
+                smartphone_holdout
+                or data_qa.get("independent_capture_burst_test_available", False)
+            ),
         },
         "deployment": {"runtime": "onnxruntime-cpu", "parity": parity},
         "training": {
@@ -452,6 +562,8 @@ def main() -> None:
             "max_development_per_class": args.max_development_per_class or None,
             "unfreeze_epoch_zero_based": args.unfreeze_epoch,
             "batch_size": args.batch_size,
+            "workers": args.workers,
+            "class_weighting": "inverse-sqrt development class frequency",
             "non_generative_augmentation_only": True,
         },
         "data_qa": data_qa,

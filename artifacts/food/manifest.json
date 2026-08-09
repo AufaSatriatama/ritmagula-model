@@ -1,175 +1,415 @@
 {
   "calibration": {
     "nutrition_interval_scale": [
-      1.0,
-      1.1151498556137085,
-      0.6302584409713745,
-      1.1029120683670044,
-      0.806627631187439
+      1,
+      1,
+      1,
+      1,
+      1
     ],
-    "recognition_temperature": 0.3806630384521379,
+    "recognition_temperature": 0.25,
     "reference_plate_diameter_cm": 25.0,
-    "unknown_entropy_threshold": 1.9673468742921063,
-    "unknown_probability_threshold": 0.2657625781904871
+    "unknown_entropy_threshold": 0.8766287594003666,
+    "unknown_probability_threshold": 0.6011301713416444
   },
   "classes": [
-    "bakso",
-    "bebek_betutu",
-    "gado_gado",
+    "asinan-jakarta",
+    "ayam-betutu",
+    "ayam-bumbu-rujak",
+    "ayam-goreng-lengkuas",
+    "bika-ambon",
+    "bir-pletok",
+    "bubur-manado",
+    "cendol",
+    "es-dawet",
+    "gado-gado",
     "gudeg",
-    "nasi_goreng",
-    "pempek",
-    "rawon",
+    "gulai-ikan-mas",
+    "keladi",
+    "kerak-telor",
+    "klappertart",
+    "kolak",
+    "kue-lumpur",
+    "kunyit-asam",
+    "laksa-bogor",
+    "lumpia-semarang",
+    "mie-aceh",
+    "nagasari",
+    "papeda",
+    "pempek-palembang",
+    "rawon-surabaya",
     "rendang",
-    "sate",
-    "soto"
+    "rujak-cingur",
+    "sate-ayam-madura",
+    "sate-lilit",
+    "sate-maranggi",
+    "soerabi",
+    "soto-ayam-lamongan",
+    "soto-banjar",
+    "tahu-telur"
   ],
   "clinical_use_allowed": false,
   "commercial_use_allowed": false,
   "data_qa": {
-    "cross_label_groups_excluded": 2,
-    "cross_label_samples_excluded": 5,
-    "near_duplicate_groups": 4919
+    "active_classes": 34,
+    "capture_burst_proxy_definition": "same class and consecutive IMG number with gaps no greater than 2",
+    "capture_burst_proxy_groups": 66,
+    "capture_burst_proxy_groups_crossing_reconstructed_splits": 64,
+    "capture_burst_proxy_samples_crossing_reconstructed_splits": 1619,
+    "class_counts": {
+      "asinan-jakarta": 60,
+      "ayam-betutu": 52,
+      "ayam-bumbu-rujak": 53,
+      "ayam-goreng-lengkuas": 42,
+      "bika-ambon": 47,
+      "bir-pletok": 35,
+      "bubur-manado": 49,
+      "cendol": 50,
+      "es-dawet": 44,
+      "gado-gado": 48,
+      "gudeg": 29,
+      "gulai-ikan-mas": 45,
+      "keladi": 48,
+      "kerak-telor": 45,
+      "klappertart": 46,
+      "kolak": 50,
+      "kue-lumpur": 47,
+      "kunyit-asam": 24,
+      "laksa-bogor": 47,
+      "lumpia-semarang": 48,
+      "mie-aceh": 69,
+      "nagasari": 98,
+      "papeda": 37,
+      "pempek-palembang": 47,
+      "rawon-surabaya": 57,
+      "rendang": 51,
+      "rujak-cingur": 55,
+      "sate-ayam-madura": 47,
+      "sate-lilit": 42,
+      "sate-maranggi": 43,
+      "soerabi": 43,
+      "soto-ayam-lamongan": 44,
+      "soto-banjar": 52,
+      "tahu-telur": 49
+    },
+    "classes_with_fewer_than_three_capture_bursts": [
+      "asinan-jakarta",
+      "ayam-betutu",
+      "ayam-goreng-lengkuas",
+      "bika-ambon",
+      "bir-pletok",
+      "bubur-manado",
+      "cendol",
+      "es-dawet",
+      "gado-gado",
+      "gudeg",
+      "gulai-ikan-mas",
+      "keladi",
+      "kerak-telor",
+      "klappertart",
+      "kolak",
+      "kue-lumpur",
+      "kunyit-asam",
+      "laksa-bogor",
+      "lumpia-semarang",
+      "mie-aceh",
+      "papeda",
+      "pempek-palembang",
+      "rawon-surabaya",
+      "rendang",
+      "rujak-cingur",
+      "sate-ayam-madura",
+      "sate-lilit",
+      "sate-maranggi",
+      "soerabi",
+      "soto-ayam-lamongan",
+      "soto-banjar",
+      "tahu-telur"
+    ],
+    "corrupt_images": 0,
+    "cross_label_groups": 0,
+    "cross_label_groups_excluded": 0,
+    "cross_label_samples_excluded": 0,
+    "cross_source_split_groups": 59,
+    "cross_source_split_samples": 200,
+    "independent_capture_burst_test_available": false,
+    "labeled_images": 1643,
+    "near_duplicate_groups": 1452,
+    "near_duplicate_groups_with_multiple_images": 105,
+    "near_duplicate_samples": 296,
+    "recognition_test_independence_warning": "The professional subset contains multi-angle studio bursts of the same plated instance. pHash groups do not prevent all burst-level leakage, and the 1,020-image smartphone domain-shift subset is unavailable in the public transport archive.",
+    "reconstructed_group_split_counts": {
+      "calibration": 259,
+      "development": 1147,
+      "test": 237
+    },
+    "resolution_count": 407,
+    "source_split_counts": {
+      "dev": 164,
+      "test": 329,
+      "train": 1150
+    },
+    "split_source": "prepared pHash-grouped index",
+    "top_resolutions": [
+      [
+        "1793x1058",
+        48
+      ],
+      [
+        "1895x1983",
+        44
+      ],
+      [
+        "1796x1134",
+        41
+      ],
+      [
+        "2484x2516",
+        29
+      ],
+      [
+        "2621x2753",
+        29
+      ],
+      [
+        "2353x2253",
+        28
+      ],
+      [
+        "1600x1742",
+        28
+      ],
+      [
+        "1589x944",
+        27
+      ],
+      [
+        "1326x711",
+        27
+      ],
+      [
+        "2195x2059",
+        27
+      ]
+    ],
+    "unreferenced_images": [
+      "IMG_7331(1).jpg",
+      "IMG_7630.jpg"
+    ],
+    "unused_one_hot_columns": [
+      "nasi-goreng-kampung"
+    ]
   },
   "dataset_manifests": [
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\intfk_professional.json",
     "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\indonesian_food_mendeley.json",
-    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\cgmacros.json",
-    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nutrition5k_checkpoint.json"
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\uecfoodpixcomplete_hf.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\tkpi_2020.json"
   ],
   "deployment": {
-    "nutrition": {
-      "combined_food_model_bytes": 375140919,
-      "fp32_max_abs_drift": 7.331371307373047e-06,
-      "quantization": "not selected; fp32 bundle remains below 512 MB gate",
-      "runtime": "onnxruntime-cpu"
-    },
     "parity": {
-      "fp32_max_abs_drift": 6.67572021484375e-06,
+      "fp32_max_abs_drift": 7.62939453125e-06,
       "quantization_error": "NotImplemented",
       "selected": "fp32"
     },
     "runtime": "onnxruntime-cpu"
   },
   "evaluation": {
-    "dataset": "Indonesian Food Image (Mendeley fallback; In-TFK links deleted)",
+    "dataset": "In-TFK professional (Kaggle transport v3; pHash-grouped)",
     "domain_shift_test": "not available; pHash-grouped held-out test",
-    "limitation": "Fallback images originated from reviewed web search and do not replace the planned In-TFK smartphone validation.",
-    "metrics": {
-      "calibration_temperature": 0.3806630384521379,
-      "ece": 0.04388816746417241,
-      "macro_f1": 0.6155507678153855,
-      "n_test": 1340,
-      "top1_accuracy": 0.6268656716417911,
-      "top3_accuracy": 0.8537313432835821
+    "external_recognition_audit": {
+      "cross_dataset_near_duplicates_excluded": 0,
+      "cross_dataset_phash_threshold": 4,
+      "dataset_manifest": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\indonesian_food_mendeley.json",
+      "known_coarse": {
+        "accuracy": 0.2042857142857143,
+        "macro_f1": 0.21321434715764412,
+        "n": 700
+      },
+      "limitations": [
+        "The external dataset originated from reviewed web-search images and can contain label noise.",
+        "Only seven coarse In-TFK label groups overlap; the missing smartphone subset is still required for promotion."
+      ],
+      "sample_counts": {
+        "bakso": 100,
+        "bebek_betutu": 100,
+        "gado_gado": 100,
+        "gudeg": 100,
+        "nasi_goreng": 100,
+        "pempek": 100,
+        "rawon": 100,
+        "rendang": 100,
+        "sate": 100,
+        "soto": 100
+      },
+      "scope": "seven overlapping coarse labels plus three unknown classes; not a 34-class replacement",
+      "synthetic": false,
+      "unknown_detection": {
+        "known_acceptance_rate": 0.054285714285714284,
+        "n_unknown": 300,
+        "recall": 0.96
+      }
     },
-    "nutrition": {
-      "data_qa": {
-        "rows_missing_image_file": 0,
-        "rows_missing_targets": 1553,
-        "rows_outlier_rejected": 50,
-        "rows_with_image": 3197
-      },
-      "metrics": {
-        "atwater_absolute_error_kcal": 33.42732238769531,
-        "mass": {
-          "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
-          "reported_nutrition5k_mae_g": 26.2,
-          "source": "frozen Nutrition5k checkpoint"
-        },
-        "n_test_images": 374,
-        "n_test_participants": 9,
-        "per_target": {
-          "calories": {
-            "bias": -230.86349487304688,
-            "coverage_90": 0.9224598930481284,
-            "mae": 293.5976257324219,
-            "mape": 0.7471925616264343
-          },
-          "carbohydrate": {
-            "bias": -27.724594116210938,
-            "coverage_90": 0.8957219251336899,
-            "mae": 32.45465087890625,
-            "mape": 0.869480550289154
-          },
-          "fat": {
-            "bias": -4.825432300567627,
-            "coverage_90": 0.9037433155080213,
-            "mae": 12.884224891662598,
-            "mape": 1.8786542415618896
-          },
-          "protein": {
-            "bias": -11.851205825805664,
-            "coverage_90": 0.9090909090909091,
-            "mae": 19.2434139251709,
-            "mape": 2.1385388374328613
-          }
-        }
-      },
-      "release_gates": {
+    "limitation": "The pHash-held-out professional score is not an independent deployment estimate: 64 of 66 sequential multi-angle capture-burst proxies cross the reconstructed splits. The paper's 1,020-image smartphone subset is not present in the public transport archive.",
+    "metrics": {
+      "calibration_temperature": 0.25,
+      "ece": 0.022555501521532417,
+      "macro_f1": 1.0,
+      "n_test": 237,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0
+    },
+    "nutrition_calibration_iterations": {
+      "calibration_proxy_gates": {
         "calorie_absolute_bias_lte_30": false,
-        "calorie_coverage_0_80_to_0_95": true,
         "calorie_mae_lte_120": false,
-        "calorie_mape_lte_0_30": false,
-        "combined_model_weights_lte_512mb": true
+        "calorie_mape_lte_0_30": false
       },
-      "split": {
+      "release_decision": "not_promoted_calibration_far_below_prespecified_gate",
+      "selected_experimental_candidate": {
         "calibration": {
-          "images": 328,
-          "participants": 9
+          "n": 328,
+          "per_target": {
+            "calories": {
+              "bias": -50.313804626464844,
+              "mae": 204.5380096435547,
+              "mape": 0.6778391599655151
+            },
+            "carbohydrate": {
+              "bias": -9.348767280578613,
+              "mae": 23.7640380859375,
+              "mape": 1.458807349205017
+            },
+            "fat": {
+              "bias": -4.94734001159668,
+              "mae": 11.710393905639648,
+              "mape": 1.3761500120162964
+            },
+            "protein": {
+              "bias": -6.29377555847168,
+              "mae": 14.522234916687012,
+              "mape": 1.1381020545959473
+            }
+          }
         },
-        "development": {
-          "images": 892,
-          "participants": 27
-        },
-        "test": {
-          "images": 374,
-          "participants": 9
-        }
+        "name": "dinov2_last_blocks_finetuned",
+        "test_locked": true
       },
-      "test_unlocked": true
+      "test_locked": true
     },
     "release_gates": {
       "ece_lte_0_08": true,
-      "macro_f1_gte_0_75": false,
-      "top3_accuracy_gte_0_90": false
-    }
+      "independent_capture_or_domain_shift_test": false,
+      "macro_f1_gte_0_75": true,
+      "top3_accuracy_gte_0_90": true
+    },
+    "test_score_valid_for_promotion": false
   },
   "files": {
-    "nutrition_ensemble": [
-      {
-        "bytes": 98172147,
-        "path": "nutrition_seed_17.onnx",
-        "sha256": "d54be6c7f4560f5ee5dd33af9647906a024526be5078aec093ef2aa8a6b81d70"
-      },
-      {
-        "bytes": 98172147,
-        "path": "nutrition_seed_43.onnx",
-        "sha256": "a777fd7c3a5f6627b77a6a4402e48b6e5ff4abe13cedc0dcef73fd281c76fda0"
-      },
-      {
-        "bytes": 98172147,
-        "path": "nutrition_seed_89.onnx",
-        "sha256": "ee09922f0c242519e05a5688fbadbeed59eb80e1acba06398df42a50222d0a87"
-      }
-    ],
+    "mvp_nutrition_catalog": {
+      "bytes": 13565,
+      "path": "mvp_food_profiles.json",
+      "sha256": "3e75d9b14e3349bbb2774ba99da4594213c59cc7c90e1585c58c70f515aa6695"
+    },
+    "mvp_segmenter": {
+      "bytes": 15211424,
+      "path": "experiments/segformer_b0.onnx",
+      "sha256": "a4cab06f62b9f5ce0a440cd97dd527ec05f9218db75059dec655afa1a7023868"
+    },
+    "nutrition_ensemble": [],
     "recognizer": {
-      "bytes": 80624478,
+      "bytes": 80747456,
       "path": "recognizer.onnx",
-      "sha256": "52b8246ac5c48b4770a45ffdea50091929b0d9fd9f13a7aa97e06448b9449a60"
+      "sha256": "d41d6766fb8b41ad9c7f94678c76a8158c61ed0c9c97dc51e36b16222b025595"
     },
     "segmenter": null
   },
   "iteration_log": [
     {
+      "configuration": {
+        "batch_size": 16,
+        "epochs_requested": 3,
+        "image_size": 224,
+        "max_development_per_class": 200,
+        "non_generative_augmentation_only": true,
+        "seeds_trained": [
+          17
+        ],
+        "unfreeze_epoch_zero_based": 2
+      },
+      "gates": {
+        "ece_lte_0_08": true,
+        "macro_f1_gte_0_75": false,
+        "top3_accuracy_gte_0_90": false
+      },
+      "metrics": {
+        "calibration_temperature": 0.3806630384521379,
+        "ece": 0.04388816746417241,
+        "macro_f1": 0.6155507678153855,
+        "n_test": 1340,
+        "top1_accuracy": 0.6268656716417911,
+        "top3_accuracy": 0.8537313432835821
+      },
       "name": "iteration_1_data_qa_baseline",
-      "outcome": "test gates failed; further tuning on this holdout prohibited",
-      "selection_rule": "calibration macro-F1 only; held-out test opened once after this configuration"
+      "selection_rule": "calibration macro-F1 only; held-out test not used for checkpoint selection"
+    },
+    {
+      "configuration": {
+        "batch_size": 16,
+        "class_weighting": "inverse-sqrt development class frequency",
+        "epochs_requested": 3,
+        "image_size": 256,
+        "max_development_per_class": null,
+        "non_generative_augmentation_only": true,
+        "seeds_trained": [
+          17
+        ],
+        "unfreeze_epoch_zero_based": 2,
+        "workers": 2
+      },
+      "gates": {
+        "ece_lte_0_08": true,
+        "independent_capture_or_domain_shift_test": false,
+        "macro_f1_gte_0_75": true,
+        "top3_accuracy_gte_0_90": true
+      },
+      "metrics": {
+        "calibration_temperature": 0.25,
+        "ece": 0.022555501521532417,
+        "macro_f1": 1.0,
+        "n_test": 237,
+        "top1_accuracy": 1.0,
+        "top3_accuracy": 1.0
+      },
+      "name": "iteration_2_intfk_optimizer_fix",
+      "selection_rule": "calibration macro-F1 only; held-out test not used for checkpoint selection"
     }
   ],
   "model_versions": {
-    "nutrition": "nutrition5k-cgmacros-heteroscedastic-2.0.0",
+    "nutrition": "unavailable",
     "recognizer": "indonesian-food-efficientnetv2s-2.0.0",
     "segmenter": "unavailable"
+  },
+  "mvp_assist": {
+    "candidate_models_are_experimental": true,
+    "catalog_food_count": 34,
+    "catalog_version": "tkpi-assist-2020-1.0.0",
+    "enabled": true,
+    "image_nutrition_suppressed": true,
+    "mode": "candidate_then_user_confirmation",
+    "model_versions": {
+      "nutrition": "tkpi-assist-2020-1.0.0",
+      "recognizer": "indonesian-food-efficientnetv2s-2.0.0-experimental-assist",
+      "segmenter": "segformer-b0-uec-calibration-assist-1.0.0"
+    },
+    "requires_user_confirmation": true,
+    "safety_invariants": [
+      "top-3 is a candidate list and may be wrong",
+      "nutrition is created only after selected_label and portion are confirmed",
+      "exact and analog TKPI mappings are disclosed in every confirmation response",
+      "clinical_use_allowed remains false"
+    ],
+    "strict_research_promotion_unchanged": true
   },
   "preprocessing": {
     "nutrition": {
@@ -195,11 +435,11 @@
         0.456,
         0.406
       ],
+      "resize_shorter": 278,
       "size": [
-        224,
-        224
+        256,
+        256
       ],
-      "resize_shorter": 243,
       "std": [
         0.229,
         0.224,
@@ -230,40 +470,241 @@
     "segmenter": false
   },
   "schema_version": 2,
+  "segmentation_experiment": {
+    "artifact": {
+      "bytes": 15211424,
+      "path": "experiments\\segformer_b0.onnx",
+      "sha256": "a4cab06f62b9f5ce0a440cd97dd527ec05f9218db75059dec655afa1a7023868"
+    },
+    "candidate_calibration_metrics": {
+      "segformer_b0": {
+        "macro_dice": 0.6343486123467662,
+        "miou": 0.4845195075549914,
+        "pixel_accuracy": 0.8097343585796032
+      }
+    },
+    "iteration_summary": {
+      "best_single_pass_calibration": {
+        "calibration": {
+          "macro_dice": 0.624699584553038,
+          "miou": 0.4745344495122052,
+          "pixel_accuracy": 0.8044027820482839
+        },
+        "epoch": 12,
+        "loss": 0.7532,
+        "seconds": 1433.4,
+        "source_log": "segmentation_restart_train.stdout.log"
+      },
+      "calibration_proxy_gates": {
+        "macro_dice_gte_0_60": true,
+        "miou_gte_0_50": false
+      },
+      "deployment_tta_calibration": {
+        "macro_dice": 0.6343486123467662,
+        "miou": 0.4845195075549914,
+        "pixel_accuracy": 0.8097343585796032
+      },
+      "epoch_history": [
+        {
+          "calibration": {
+            "macro_dice": 0.2275870678629391,
+            "miou": 0.15097349644487512,
+            "pixel_accuracy": 0.6770839084983312
+          },
+          "epoch": 2,
+          "loss": 3.2602,
+          "seconds": 24133.5,
+          "source_log": "segmentation_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.4031399291659234,
+            "miou": 0.282539394435298,
+            "pixel_accuracy": 0.7368098651578667
+          },
+          "epoch": 3,
+          "loss": 2.3826,
+          "seconds": 2135.2,
+          "source_log": "segmentation_native_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.4623278008053278,
+            "miou": 0.3307908769740326,
+            "pixel_accuracy": 0.7523946036080122
+          },
+          "epoch": 4,
+          "loss": 1.979,
+          "seconds": 1477.1,
+          "source_log": "segmentation_native_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.5092492482608856,
+            "miou": 0.3678407553320353,
+            "pixel_accuracy": 0.769928564958368
+          },
+          "epoch": 5,
+          "loss": 1.6214,
+          "seconds": 1323.9,
+          "source_log": "segmentation_native_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.561582341764131,
+            "miou": 0.41418857582706553,
+            "pixel_accuracy": 0.7887974617134088
+          },
+          "epoch": 6,
+          "loss": 1.3783,
+          "seconds": 1301.0,
+          "source_log": "segmentation_native_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.5763221116246122,
+            "miou": 0.4297060827478276,
+            "pixel_accuracy": 0.7908814536670535
+          },
+          "epoch": 7,
+          "loss": 1.2099,
+          "seconds": 1314.3,
+          "source_log": "segmentation_native_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.6068093325655352,
+            "miou": 0.45833109892869267,
+            "pixel_accuracy": 0.7988668302210366
+          },
+          "epoch": 8,
+          "loss": 0.9909,
+          "seconds": 1264.7,
+          "source_log": "segmentation_restart_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.6131158034181686,
+            "miou": 0.463858142221888,
+            "pixel_accuracy": 0.7968346256726949
+          },
+          "epoch": 9,
+          "loss": 0.9087,
+          "seconds": 1286.5,
+          "source_log": "segmentation_restart_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.6134842258088657,
+            "miou": 0.46184818592953863,
+            "pixel_accuracy": 0.7988648115046714
+          },
+          "epoch": 10,
+          "loss": 0.8239,
+          "seconds": 1288.9,
+          "source_log": "segmentation_restart_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.6230284012029306,
+            "miou": 0.4724573793353983,
+            "pixel_accuracy": 0.805214554137507
+          },
+          "epoch": 11,
+          "loss": 0.7707,
+          "seconds": 1307.9,
+          "source_log": "segmentation_restart_train.stdout.log"
+        },
+        {
+          "calibration": {
+            "macro_dice": 0.624699584553038,
+            "miou": 0.4745344495122052,
+            "pixel_accuracy": 0.8044027820482839
+          },
+          "epoch": 12,
+          "loss": 0.7532,
+          "seconds": 1433.4,
+          "source_log": "segmentation_restart_train.stdout.log"
+        }
+      ],
+      "iterations": [
+        {
+          "epochs_observed": [
+            2
+          ],
+          "name": "full_resolution_loss_initialization"
+        },
+        {
+          "epochs_observed": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "name": "native_logit_loss"
+        },
+        {
+          "epochs_observed": [
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "horizontal_flip_tta": true,
+          "name": "calibration_only_lr_restart_and_deployment_tta",
+          "restart_learning_rate": 3e-05
+        }
+      ],
+      "official_test_locked": true,
+      "release_decision": "not_promoted_calibration_miou_below_prespecified_gate",
+      "selection_basis": "UECFoodPixComplete calibration split only; official test remains locked",
+      "synthetic": false
+    },
+    "onnx_parity_max_abs": 4.291534423828125e-06,
+    "release_gates": {
+      "calibration_candidate_ready": false,
+      "full_dataset_evaluation": true,
+      "macro_dice_gte_0_60": false,
+      "miou_gte_0_50": false,
+      "official_test_unlocked": false
+    },
+    "resource_limited": false,
+    "sample_counts": {
+      "calibration": 1353,
+      "development": 7647,
+      "test": 0
+    },
+    "selected": "segformer_b0",
+    "test_metrics": null,
+    "test_reuse_prohibited": false,
+    "training": {
+      "batch_size": 8,
+      "class_weighting": "inverse-sqrt development pixels; background capped at 0.25",
+      "epochs": 12,
+      "horizontal_flip_tta": true,
+      "input_size": 256,
+      "iteration_summary": "reports\\food_segmentation_iterations.json",
+      "loss_resolution": "native model logits; masks downsampled with nearest neighbour",
+      "pretraining": "nvidia/segformer-b0-finetuned-ade-512-512",
+      "restart_learning_rate": 3e-05,
+      "warmup_epochs": 1,
+      "workers": 2
+    }
+  },
   "synthetic": false,
   "training": {
     "batch_size": 16,
+    "class_weighting": "inverse-sqrt development class frequency",
     "epochs_requested": 3,
-    "image_size": 224,
-    "max_development_per_class": 200,
+    "image_size": 256,
+    "max_development_per_class": null,
     "non_generative_augmentation_only": true,
-    "nutrition": {
-      "cgmacros_targets": [
-        "calories",
-        "carbohydrate",
-        "protein",
-        "fat"
-      ],
-      "initialization": {
-        "compatible_tensors": 324,
-        "frozen_checkpoint_fraction": 1.0
-      },
-      "mass_branch": "frozen Nutrition5k; no CGMacros pseudo-label",
-      "non_generative_augmentation_only": true,
-      "seeds": [
-        17,
-        43,
-        89
-      ]
-    },
     "seeds_trained": [
       17
     ],
-    "test_reuse_prohibited": true,
-    "test_unlocked_once": true,
-    "unfreeze_epoch_zero_based": 2
-  },
-  "warnings": [
-    "Massa berasal dari checkpoint Nutrition5k dan tidak dapat divalidasi pada CGMacros karena gram makanan tidak tersedia."
-  ]
+    "unfreeze_epoch_zero_based": 2,
+    "workers": 2
+  }
 }

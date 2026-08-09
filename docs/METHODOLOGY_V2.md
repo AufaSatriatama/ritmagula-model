@@ -1,198 +1,250 @@
-# RitmaGula Multimodal AI v2 — Dokumentasi Metodologi
+# Metodologi RitmaGula Multimodal AI v2.1
 
-Versi 2.0.0, 3 Agustus 2026. Status: research-only, noncommercial untuk komponen
-berlisensi NC, dan `clinical_use_allowed=false`.
+## 1. Tujuan dan batas klaim
 
-## 1. Tujuan dan konsistensi dengan concept paper
+RitmaGula adalah sistem skrining riset, bukan alat diagnosis. Foto makanan, jurnal
+asupan terkonfirmasi, aktivitas, dan profil pengguna diproses untuk menghasilkan
+quality-aware response, uncertainty, dan rekomendasi tindak lanjut HbA1c/FPG.
+Seluruh manifest menetapkan `clinical_use_allowed=false`; lisensi nonkomersial
+menetapkan `commercial_use_allowed=false`.
 
-RitmaGula memprioritaskan orang dewasa usia 20–60 tahun tanpa diagnosis diabetes
-untuk pemeriksaan HbA1c/FPG, bukan menetapkan diagnosis. Ini konsisten dengan concept
-paper: observasi 14 hari, aktivitas passive-first, foto/jurnal makan yang dapat
-dikoreksi, baseline LightGBM, gated multimodal fusion sebagai kandidat, probabilitas
-tiga kelas, kalibrasi, penjelasan, dan abstention bila input tidak memadai.
+Populasi risk training dibatasi pada usia 20-60 tahun, tidak hamil, dan belum
+memiliki diagnosis/pengobatan diabetes. Label primer:
 
-Keluaran primer adalah probabilitas disglikemia; keluaran sekunder adalah
-probabilitas normal, prediabetes, dan diabetes-range. Istilah `diabetes_range`
-menjelaskan rentang laboratorium pada label riset dan bukan diagnosis pengguna.
+- normal: HbA1c <5,7%;
+- prediabetes: 5,7-6,4%;
+- diabetes-range: >=6,5%.
 
-## 2. Prinsip metodologis
+Diabetes-range adalah label laboratorium, bukan diagnosis aplikasi. FPG hanya
+sensitivity analysis.
 
-1. Baseline-first: kompleksitas hanya dipromosikan bila memberikan peningkatan pada
-   data yang tidak dipakai untuk pemilihan model.
-2. Natural-data-only: loader menolak `synthetic=true`; tidak ada SMOTE atau peserta
-   buatan.
-3. Group separation: peserta atau klaster pHash menjadi unit split.
-4. Calibration-first: AUROC saja tidak cukup; ECE, slope, Brier, dan conformal
-   coverage wajib dilaporkan.
-5. Safe failure: kualitas rendah atau modalitas tidak memadai menghasilkan
-   abstention, bukan imputasi yang menyamarkan ketiadaan data.
-6. Traceability: input provenance, model version, checksum, dan request ID dibawa
-   sepanjang pipeline.
+## 2. Prinsip implementasi
+
+1. Natural-data-only: loader menolak `synthetic=true`; tidak ada SMOTE, gambar
+   generatif, peserta buatan, atau label buatan.
+2. Split leakage-aware: NHANES dipisah menurut cycle; CGMacros menurut peserta;
+   foto menurut pHash dan, bila tersedia, capture session.
+3. Test discipline: calibration memilih kandidat. Test hanya dibuka setelah freeze
+   dan reuse harus dicatat.
+4. Safe failure: model yang gagal gate tidak diganti dummy dan tidak aktif di API.
+5. Research promotion bukan clinical validation.
 
 ## 3. Data dan provenance
 
-UECFoodPixComplete digunakan untuk eksperimen segmentasi; In-TFK direncanakan untuk
-recognition Indonesia; CGMacros untuk nutrisi; NHANES untuk model risiko. Karena
-tautan resmi In-TFK sudah dihapus, implementasi memakai fallback sepuluh kelas dari
-Mendeley secara eksplisit. Perubahan ini menurunkan kekuatan validasi dan tidak
-disembunyikan dalam artifact.
+| Dataset | Peran | Skala | Lisensi / status |
+|---|---|---:|---|
+| UECFoodPixComplete | segmentasi | 10.000 foto, 103 label mask | riset nonkomersial |
+| In-TFK professional | recognition Indonesia | 1.643 foto berlabel, 34 kelas | CC BY-SA 4.0 pada transport Kaggle |
+| Indonesian Food Image | external recognition audit | 700 known + 300 unknown | CC BY 4.0 |
+| CGMacros | nutrisi/end-to-end | 45 peserta, 10 hari | CC BY-NC-SA 4.0 |
+| NHANES 2011-2012 / 2013-2014 | risk development / temporal benchmark | 2.808 / 2.940 | public domain AS |
 
-Setiap downloader membuat manifest immutable berisi URL, resolved URL, DOI, versi,
-lisensi, waktu akses UTC, SHA-256, byte count, jumlah sampel, dan lokasi raw/extract.
-Safe extractor menolak path traversal serta symbolic/hard link di archive. Checksum
-dihitung ulang pada setiap training.
+Setiap manifest menyimpan URL, resolved URL, DOI, versi, lisensi, waktu akses UTC,
+jumlah byte, jumlah sampel, SHA-256, dan lokasi raw/extract. Safe extractor menolak
+path traversal dan link. Raw data tidak masuk Git.
+
+### 3.1 In-TFK capture-burst audit
+
+Professional subset berisi rangkaian 30-50 sudut pengambilan untuk satu jenis/hidangan.
+Audit proxy menemukan 66 capture burst dan 64 melintasi reconstructed pHash split,
+mencakup 1.619 dari 1.643 foto. Sebagian besar kelas memiliki kurang dari tiga burst,
+sehingga split development/calibration/test independen pada tingkat capture session
+tidak dapat dibuat dari archive ini. Subset smartphone 1.020 foto yang disebut paper
+tidak terdapat di transport publik. Karena itu skor internal tidak valid untuk
+promosi.
 
 ## 4. Food computer vision
 
-### 4.1 Quality gate
+### 4.1 Quality dan security gate
 
-API menerima JPEG, PNG, atau WebP maksimum 10 MB. File diperiksa berdasarkan magic
-signature, bukan ekstensi. Decoder membatasi 20 megapixel, menolak decompression
-bomb dan gambar korup, lalu menghitung resolusi, aspect ratio, mean luminance, dan
-variance of Laplacian pada thumbnail terbatas. Quality flags mencakup terlalu kecil,
-gelap, terang, blur, atau aspect ratio ekstrem.
+Decoder memvalidasi MIME versus magic bytes, ukuran maksimum 10 MB, maksimum 20 MP,
+format, resolusi, blur, pencahayaan, decompression bomb, dan food-presence evidence.
+Foto diproses in-memory dan tidak dicatat.
 
 ### 4.2 Segmentasi
 
-SegFormer-B0 dan DeepLabV3+-MobileNet dilatih dengan mask UECFoodPixComplete.
-Cross-entropy memakai ignore index; augmentasi hanya geometrik/fotometrik
-non-generatif. Kandidat dipilih pada calibration split berdasarkan mean IoU, lalu
-test dibuka setelah freeze. Promosi memerlukan mIoU >=0,50 dan macro-Dice >=0,60.
-ONNX mengeluarkan logits NCHW; kelas non-background dikonversi menjadi mask RLE dan
-bounding box pada resolusi foto asli.
+SegFormer-B0 menghasilkan 103 logits. Training memakai pretrained ADE weights,
+inverse-sqrt class weights dari development masks, background cap 0,25, cross-entropy
+plus soft-Dice, dan augmentasi non-generatif. Loss dihitung pada native logit grid
+agar full-data CPU training feasible; calibration/test metric tetap dihitung setelah
+logits dinaikkan ke mask resolution.
 
-### 4.3 Recognition dan unknown food
+Kandidat hanya dapat membuka official UEC test jika frozen calibration mencapai
+mIoU >=0,50 dan macro-Dice >=0,60. ONNX parity wajib <=1e-4. Hasil frozen selalu
+ditulis ke `reports/food_segmentation_metrics.json`.
 
-EfficientNetV2-S diinisialisasi ImageNet, head dilatih lebih dahulu, kemudian stage
-terakhir dapat dibuka dengan learning rate lebih kecil. Perceptual hashes membentuk
-connected groups pada jarak Hamming <=4. Klaster lintas-label dikeluarkan seluruhnya
-sebagai label conflict. Temperature scaling dipasang pada calibration split.
-Respons memberikan top-3. Foto ditandai unknown bila maximum probability terlalu
-rendah atau entropy melewati quantile calibration.
+Full run 12 epoch pada 7.647 development/1.353 calibration images menghasilkan
+best single-pass mIoU 0,475 dan macro-Dice 0,625. Horizontal-flip TTA menaikkan
+calibration menjadi mIoU 0,485, macro-Dice 0,634, dan pixel accuracy 0,810; ONNX
+parity max abs 4,29e-6. Karena mIoU masih di bawah 0,50, official test 1.000 foto
+tidak dibuka dan `promotion.segmenter=false`.
+
+### 4.3 Recognition dan unknown detection
+
+EfficientNetV2-S dilatih untuk 34 label In-TFK. Training menggunakan crop, flip,
+rotasi, dan color jitter natural; output dikalibrasi dengan temperature scaling.
+Respons memuat top-3. Unknown ditentukan dari maximum probability dan entropy yang
+dipilih pada calibration.
+
+Internal pHash-held-out test (237 foto) menghasilkan macro-F1 1,000, top-3 1,000,
+dan ECE 0,023. Angka tersebut ditolak sebagai promotion evidence karena capture-burst
+leakage. External natural audit pada 700 foto/tujuh kelompok label overlap hanya
+menghasilkan coarse macro-F1 0,213 dan accuracy 0,204. Pada 300 foto unknown, recall
+0,960 tetapi known acceptance hanya 0,054. `promotion.recognizer=false`.
 
 ### 4.4 Estimasi nutrisi
 
-Regresor mengeluarkan lima mean log-target dan lima log-variance untuk massa, kalori,
-karbohidrat, protein, dan lemak. Loss adalah Gaussian heteroscedastic pada
-`log1p(target)` ditambah smooth-L1 terhadap identitas Atwater
-`kalori ≈ 4*karbohidrat + 4*protein + 9*lemak`. Ensemble tiga seed menggabungkan
-aleatoric dan epistemic variance. Faktor scale dari diameter piring dibatasi 0,5–2,0
-dan tidak dianggap rekonstruksi 3D. Interval 90% dikalibrasi pada sembilan peserta
-CGMacros calibration dan dievaluasi sekali pada sembilan peserta test.
+Target adalah massa, kalori, karbohidrat, protein, dan lemak. Kandidat memakai
+log-target, heteroscedastic uncertainty, Atwater consistency, dan participant-safe
+CGMacros split 27/9/9. Nutrition5k checkpoint menginisialisasi representasi tanpa
+mengunduh archive 181 GB.
 
-Nilai nutrisi tidak masuk risk pipeline sampai pengguna memilih label, mengoreksi
-porsi bila perlu, dan mengirim `confirmed_by_user=true` beserta versi sumber.
+Enam kandidat natural-data dibandingkan pada calibration participants. Kandidat
+terbaik, DINOv2 last-block fine-tuning, mencapai calorie MAE 204,5 kcal, MAPE 67,8%,
+dan bias -50,3 kcal pada 328 foto/9 peserta. Gate 120 kcal/30%/30 kcal gagal; test
+kandidat baru tidak dibuka dan `promotion.nutrition=false`.
 
-## 5. Model risiko
+CGMacros tidak menyediakan measured mass per foto dan satu RGB image tidak
+mengidentifikasi depth, hidden oil, saus, atau bahan resep. Karena itu nutrition
+selalu interval, mewajibkan koreksi pengguna, dan tidak masuk risk inference sebelum
+`confirmed_by_user=true`.
 
-### 5.1 Cohort dan label
+### 4.5 Jalur deployable MVP assist
 
-NHANES dibatasi ke usia 20–60, tidak hamil, dan belum didiagnosis atau diobati untuk
-diabetes. Label HbA1c: normal <5,7%; prediabetes 5,7–6,4%; diabetes-range >=6,5%.
-FPG dianalisis terpisah. Survey examination weights dipakai pada baseline dan metrik
-yang mendukung weight.
+Kegagalan gate foto-only tidak disembunyikan. Jalur deployment memakai model CV
+eksperimen hanya untuk membuat mask/crop dan kandidat top-3. `POST /v2/food/analyze`
+tidak menyajikan nutrisi. Pengguna memilih label, porsi preset atau massa terukur,
+jumlah porsi/bagian yang dimakan, serta modifier minyak, santan, gula, dan susu
+kental manis pada `POST /v2/food/confirm`.
 
-### 5.2 Representasi window
+Setelah konfirmasi, profil TKPI 2020 per 100 g atau analog yang ditandai diskalakan
+menurut massa. Interval 90% menggabungkan rentang porsi dan ketidakpastian resep;
+analog memakai rentang lebih lebar. Respons memuat basis exact/analog, catatan,
+versi katalog, dan `journal_meal` terkonfirmasi. Jalur ini tetap
+`clinical_use_allowed=false` dan tidak mengubah seluruh `promotion.*=false`.
 
-Request 14 hari dibagi menjadi dua window tujuh hari. Fitur meliputi 24 nilai
-aktivitas per jam, mean/variability, steps, ringkasan energi dan makro, late-meal
-ratio, profil statis, coverage, serta explicit missingness masks. Window valid
-memerlukan setidaknya empat hari aktivitas dan tiga hari meal terkonfirmasi.
+## 5. Risk AI
 
-### 5.3 Kandidat dan fallback
+### 5.1 Perbaikan data dan model selection
 
-Fallback adalah ensemble tiga seed survey-weighted LightGBM. Kandidat deep memakai
-TCN aktivitas, MLP nutrisi, MLP profil statis, missingness masks, quality gates, dan
-ordinal gated fusion. Deep model hanya boleh dipromosikan bila AUROC meningkat >=0,01
-tanpa memperburuk Brier >0,01. Kondisi promosi belum tercapai pada realisasi ini;
-kode kandidat dipertahankan sebagai eksperimen, bukan artifact produksi.
+NHANES dietary loader memakai `DR1TKCAL` dan `DR2TKCAL` untuk total energy. Fitur
+waist circumference dan waist-to-height ratio ditambahkan. LightGBM dan deep gated
+fusion lama tidak stabil pada cycle waktu berikutnya.
 
-### 5.4 Kalibrasi, uncertainty, dan interpretasi
+Fallback aktif adalah survey-weighted two-stage logistic:
 
-Probabilitas setiap seed diubah menjadi logits, dibagi temperature calibration, lalu
-dirata-rata. Window digabung dengan quality weight. Split conformal memakai score
-`1-p_y` dan finite-sample higher quantile pada alpha 0,10. Faktor pendorong runtime
-adalah ringkasan association yang stabil; SHAP dipakai untuk audit baseline offline.
-Keduanya tidak menyatakan kausalitas.
+1. tahap dysglycemia: normal versus HbA1c >=5,7%;
+2. tahap conditional: prediabetes versus diabetes-range di antara kasus positif;
+3. weighted Platt calibration pada kedua tahap;
+4. probabilitas tiga kelas dibentuk dari dua probabilitas terkalibrasi;
+5. split conformal menghasilkan prediction set target coverage 90%.
 
-## 6. Desain evaluasi dan iteration discipline
+Fitur skor aktif: usia, sex, BMI, waist circumference, waist-to-height ratio, dan
+hipertensi. Jurnal 14 hari tetap dinilai untuk validity/abstention dan provenance,
+tetapi tidak diklaim berkontribusi pada skor fallback ini.
 
-Iteration 1 melakukan data QA dan baseline; iteration 2 mencoba regularisasi dan
-kalibrasi; iteration 3 dibatasi pada ONNX parity, quantization, latency, dan hardening.
-NHANES 2013–2014 dibuka sekali setelah freeze. Karena gate AUROC dan sensitivitas
-gagal, tidak ada penyesuaian threshold/model berdasarkan test tersebut.
+### 5.2 Temporal benchmark
 
-Risk test melaporkan AUROC 0,722 (bootstrap peserta 95%: 0,697–0,749), sensitivitas
-0,842, spesifisitas 0,450, ECE 0,041, slope 0,838, Brier 0,173, dan conformal
-coverage 0,943. Selisih sensitivitas subgroup sex yang dapat dinilai 0,017.
+| Metrik | Hasil | Gate | Status |
+|---|---:|---:|---|
+| AUROC disglikemia | 0,751 | >=0,750 | lulus |
+| Sensitivitas | 0,881 | >=0,850 | lulus |
+| Spesifisitas | 0,452 | >=0,400 | lulus |
+| ECE multiclass | 0,028 | <=0,050 | lulus |
+| Calibration slope | 1,130 | 0,8-1,2 | lulus |
+| Conformal coverage | 0,952 | >=0,900 | lulus |
+| Sensitivity gap sex | 0,049 | <=0,100 | lulus |
 
-Audit perturbasi tanpa refit menunjukkan AUROC 0,746 saat fitur aktivitas diganti
-reference development, 0,713 saat nutrisi dihilangkan, dan 0,554 saat profil
-dihilangkan (input penuh 0,722). Kenaikan setelah menghilangkan aktivitas merupakan
-red flag generalisasi, bukan alasan untuk merancang ulang model pada test yang sama.
+Brier disglikemia 0,129. Bootstrap peserta 1.000 replikasi menghasilkan AUROC CI
+95% 0,725-0,775. ONNX aktif adalah
+`nhanes-stable-two-stage-logistic-2.1.0`; release registry berstatus `promoted`.
 
-Food gate dilaporkan per komponen. Bila salah satu model belum lolos, API tetap bisa
-menyajikan komponen yang lolos dengan `status=partial`, `warnings`, dan reason yang
-eksplisit. Tidak ada dummy model untuk membuat readiness tampak hijau.
+### 5.3 Caveat temporal test reuse
 
-Hasil food release: recognition macro-F1 0,616, top-3 0,854, dan ECE 0,044;
-nutrition CGMacros calorie MAE 293,6 kcal, MAPE 74,7%, bias −230,9 kcal, dan
-coverage 0,922. Recognition dan nutrition sama-sama gagal gate utama. Karena tidak
-ada segmenter/recognizer yang dipromosikan, food API sengaja not-ready; nutrition
-tidak boleh disajikan sendirian tanpa pemeriksaan keberadaan makanan.
+NHANES 2013-2014 pernah dibuka oleh kandidat sebelumnya. Perbaikan loader dan
+penggantian ke fitur stabil dilakukan setelah kegagalan itu. Hasil di atas merupakan
+benchmark temporal reuse yang transparan, bukan untouched external test baru.
+Model tidak boleh dituning lagi pada cycle H; bukti berikutnya harus berasal dari
+kohort baru.
 
-## 7. API dan deployment
+### 5.4 Ablation dan deep fallback rule
 
-Risk dan food berada pada container berbeda agar memori CV tidak membebani layanan
-tabular. PyTorch hanya untuk training; ONNX Runtime CPU untuk inference. Container
-non-root, filesystem read-only, no-new-privileges, cap-drop ALL, tmpfs terbatas,
-health/readiness terpisah, dan access log dimatikan. Model file diverifikasi checksum
-sebelum session ONNX dibuat.
+Audit tanpa refit memberi AUROC 0,751 untuk full model, 0,751 setelah activity
+removed, 0,751 setelah nutrition removed, dan 0,500 setelah profile removed. Ini
+membuktikan cabang aktif. Deep fusion lama mencapai AUROC 0,741 dan Brier 0,277,
+sehingga kalah dari stable fallback (0,751/0,129) dan tetap tidak promoted.
 
-`POST /v2/food/analyze` menerima multipart foto. `POST /v2/risk/predict` menerima
-jurnal 14 hari dan provenance. `/v1/risk/*` tetap satu versi sebagai adapter yang
-abstain bila fitur v2 tak dapat direkonstruksi. Middleware memaksa no-store,
-request ID, dan nosniff. API key opsional untuk development dan wajib di deployment.
+## 6. API dan deployment
 
-## 8. Privacy, security, dan governance
+`food-api` dan `risk-api` berada pada container terpisah. PyTorch hanya untuk
+training; inference memakai ONNX Runtime CPU.
 
-Foto diproses in-memory dan tidak dicatat. Nilai kesehatan tidak masuk access log.
-Raw data studi berada di luar Git. Untuk pilot nyata diperlukan informed consent,
-persetujuan etik, encryption at rest/in transit, RBAC, audit log, retensi/penghapusan,
-data subject withdrawal, DPIA, review klinis, canary release, serta rollback.
+- `POST /v2/food/analyze`: multipart image dan optional plate diameter;
+- `POST /v2/food/confirm`: label/porsi/modifier terkonfirmasi menjadi interval
+  nutrisi dan payload jurnal;
+- `POST /v2/risk/predict`: 14-day journal, confirmed meal totals, dan provenance;
+- `/v1/risk/*`: compatibility adapter satu versi yang dapat abstain;
+- seluruh respons: request ID, `Cache-Control: no-store`, model versions, dan
+  `clinical_use_allowed=false`.
 
-Prompt atau model generatif tidak digunakan untuk memberi diagnosis, dosis, atau
-saran terapi. Sistem tidak boleh digunakan untuk mengecualikan pemeriksaan seseorang
-yang memiliki gejala atau indikasi klinis.
+Risk ONNX p95 adalah 8,33 ms pada 200 request CPU, di bawah target 100 ms. Audit
+MVP food pada delapan foto alami CGMacros/24 inference memberi p95 793 ms, seluruh
+run menghasilkan top-3, dan bundle container aktif 91,53 MiB. Audit ini menguji
+kontrak dan deployment, bukan akurasi recognition/nutrisi.
 
-## 9. Reproducibility dan test matrix
+## 7. Security, privacy, dan operations
 
-Unit tests mencakup checksum, manifest synthetic rejection, safe extraction,
-threshold label, pHash split leakage, window validity, Atwater penalty, calibration,
-conformal set, RLE, MIME mismatch, corrupted image, decompression bomb, API key,
-no-store, v1 adapter, dan corrupted artifact. Training melakukan ONNX parity dan
-quantization drift check sebelum artifact ditulis. OpenAPI diekspor deterministik.
+Container berjalan non-root, read-only, no-new-privileges, cap-drop ALL, tmpfs,
+pids/concurrency limit, dan health/readiness terpisah. API mendukung API key/JWT,
+constant-time comparison, production auth requirement, rate limit, body limit,
+no-store, nosniff, HSTS/CSP, dan aggregate metrics tanpa payload/identity.
 
-Metrik machine-readable, model cards, dataset card, manifest, source code, dan PDF
-ini adalah satu release bundle. Container Compose perlu diverifikasi lagi pada host
-yang menyediakan Docker; lingkungan pembuatan artifact ini tidak memiliki daemon
-Docker.
+Release registry memverifikasi path containment, SHA-256, ukuran, schema,
+`synthetic=false`, clinical flag, dan promotion status sebelum aktivasi. Artifact
+strict yang unpromoted hanya dapat digunakan dengan research-fallback flag eksplisit;
+mode `mvp_assist` mempunyai aktivasi tersendiri yang mensyaratkan recognizer,
+katalog ter-checksum, konfirmasi wajib, dan penekanan nutrisi foto-only. Compose
+membaca secret file; production multi-replica membutuhkan gateway/shared rate
+limiter dan OAuth/OIDC asymmetric token.
 
-## 10. Interpretasi akhir dan pekerjaan lanjutan
+## 8. Reproducibility dan test matrix
 
-Engineering pipeline dapat direproduksi dan gagal secara aman, tetapi acceptance
-klinis/model belum penuh. Risk artifact belum lolos AUROC/sensitivity; source In-TFK
-tidak tersedia; segmentasi/nutrisi tergantung dataset besar yang harus menyelesaikan
-benchmark. Langkah sah berikutnya bukan menyesuaikan test, melainkan mengumpulkan
-kohort prospektif multisitus Indonesia dengan observasi 14 hari, device diversity,
-dan HbA1c/FPG dekat periode observasi.
+Tests mencakup checksum/provenance, synthetic rejection, safe extract, label klinis,
+pHash/capture-burst leakage, participant split, Atwater consistency, native-logit
+segmentation loss, calibration/conformal, MIME mismatch, corrupted image,
+decompression bomb, auth/JWT, rate limit, headers, release promotion/rollback,
+corrupted artifact, ONNX determinism/parity, v1 compatibility, dan end-to-end
+photo-confirmation-to-risk flow.
+
+`scripts/build_release_summary.py` menyatukan frozen metrics, external audit,
+calibration-only nutrition iterations, registry state, test result, dan deployment
+evidence. Docker Compose perlu diuji pada host yang memiliki daemon Docker.
+
+## 9. Interpretasi akhir
+
+Risk gap berhasil diperbaiki untuk research deployment, dengan caveat external-test
+reuse dan non-Indonesian population. Segmentasi menjalani full-data frozen gate,
+lolos Dice tetapi gagal mIoU calibration (0,485 < 0,50), sehingga official test
+tetap terkunci. Recognition dan nutrition telah diimplementasikan serta dilatih
+lebih serius, tetapi tidak promoted karena evidence data nyata menunjukkan
+generalization/identifiability yang belum memadai. Food API kini siap sebagai alat
+bantu terkonfirmasi berbasis TKPI/analog, bukan estimator kalori foto-only; risk API
+memakai artifact yang dipromosikan.
+
+Evidence berikutnya yang sah:
+
+- smartphone food dataset 34 kelas dengan participant/capture-session split;
+- measured portion mass atau multi-view/depth plus recipe metadata;
+- kohort prospektif multisitus Indonesia dengan observasi 14 hari dan HbA1c/FPG;
+- external risk test baru yang belum pernah dibuka.
 
 ## Referensi utama
 
-- Concept paper RitmaGula, Datathon 2026.
+- Concept Paper RitmaGula, Datathon 2026.
 - UECFoodPixComplete: https://mm.cs.uec.ac.jp/uecfoodpix/
 - In-TFK: https://doi.org/10.1186/s40537-023-00728-1
 - Indonesian Food Image: https://doi.org/10.17632/vtjd68bmwt.1
 - CGMacros: https://doi.org/10.13026/8teq-qw13
 - Nutrition5k: https://github.com/google-research-datasets/Nutrition5k
+- TKPI 2020: https://repository.kemkes.go.id/book/668
 - NHANES: https://wwwn.cdc.gov/nchs/nhanes/

@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "key": "intfk_professional",
+  "title": "Traditional Food Knowledge of Indonesia (In-TFK professional images; Kaggle transport v3)",
+  "version": "3",
+  "url": "https://www.kaggle.com/datasets/arizbw/traditional-food-knowledge-of-indonesia",
+  "resolved_url": "https://www.kaggle.com/datasets/arizbw/traditional-food-knowledge-of-indonesia?select=train.csv",
+  "citation_url": "https://doi.org/10.1186/s40537-023-00728-1",
+  "doi": "10.1186/s40537-023-00728-1",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "accessed_at_utc": "2026-08-09T02:11:18+00:00",
+  "raw_path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\raw\\intfk_kaggle\\traditional-food-knowledge-of-indonesia.zip",
+  "extracted_path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\extracted\\intfk_kaggle",
+  "index_path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\processed\\intfk_professional_index.csv",
+  "bytes": 3333362020,
+  "sha256": "4bb3dd4c2625a415aef97c9faa008f15035f4975f4d53feef53b4bfd414f8d4a",
+  "sample_count_on_disk": 1645,
+  "labeled_sample_count": 1643,
+  "expected_samples": 1644,
+  "active_classes": [
+    "asinan-jakarta",
+    "ayam-betutu",
+    "ayam-bumbu-rujak",
+    "ayam-goreng-lengkuas",
+    "bika-ambon",
+    "bir-pletok",
+    "bubur-manado",
+    "cendol",
+    "es-dawet",
+    "gado-gado",
+    "gudeg",
+    "gulai-ikan-mas",
+    "keladi",
+    "kerak-telor",
+    "klappertart",
+    "kolak",
+    "kue-lumpur",
+    "kunyit-asam",
+    "laksa-bogor",
+    "lumpia-semarang",
+    "mie-aceh",
+    "nagasari",
+    "papeda",
+    "pempek-palembang",
+    "rawon-surabaya",
+    "rendang",
+    "rujak-cingur",
+    "sate-ayam-madura",
+    "sate-lilit",
+    "sate-maranggi",
+    "soerabi",
+    "soto-ayam-lamongan",
+    "soto-banjar",
+    "tahu-telur"
+  ],
+  "synthetic": false,
+  "commercial_use_allowed": true,
+  "redistribution_allowed": true,
+  "transport_warning": "Kaggle version 3 is a public transport copy; paper DOI identifies In-TFK.",
+  "notes": "Professional-camera subset only; smartphone domain-shift subset is not included in this archive. A pHash-held-out score is reported for audit but is not an independent deployment gate because sequential multi-angle capture bursts cross splits.",
+  "data_qa": {
+    "labeled_images": 1643,
+    "active_classes": 34,
+    "class_counts": {
+      "gado-gado": 48,
+      "soto-banjar": 52,
+      "rujak-cingur": 55,
+      "kue-lumpur": 47,
+      "rawon-surabaya": 57,
+      "lumpia-semarang": 48,
+      "gulai-ikan-mas": 45,
+      "keladi": 48,
+      "asinan-jakarta": 60,
+      "kerak-telor": 45,
+      "bika-ambon": 47,
+      "sate-ayam-madura": 47,
+      "ayam-bumbu-rujak": 53,
+      "ayam-goreng-lengkuas": 42,
+      "nagasari": 98,
+      "tahu-telur": 49,
+      "bir-pletok": 35,
+      "cendol": 50,
+      "es-dawet": 44,
+      "sate-maranggi": 43,
+      "soto-ayam-lamongan": 44,
+      "ayam-betutu": 52,
+      "pempek-palembang": 47,
+      "rendang": 51,
+      "sate-lilit": 42,
+      "gudeg": 29,
+      "kolak": 50,
+      "klappertart": 46,
+      "kunyit-asam": 24,
+      "mie-aceh": 69,
+      "laksa-bogor": 47,
+      "soerabi": 43,
+      "bubur-manado": 49,
+      "papeda": 37
+    },
+    "source_split_counts": {
+      "train": 1150,
+      "dev": 164,
+      "test": 329
+    },
+    "reconstructed_group_split_counts": {
+      "development": 1147,
+      "calibration": 259,
+      "test": 237
+    },
+    "near_duplicate_groups": 1452,
+    "near_duplicate_groups_with_multiple_images": 105,
+    "near_duplicate_samples": 296,
+    "cross_source_split_groups": 59,
+    "cross_source_split_samples": 200,
+    "cross_label_groups": 0,
+    "capture_burst_proxy_definition": "same class and consecutive IMG number with gaps no greater than 2",
+    "capture_burst_proxy_groups": 66,
+    "capture_burst_proxy_groups_crossing_reconstructed_splits": 64,
+    "capture_burst_proxy_samples_crossing_reconstructed_splits": 1619,
+    "classes_with_fewer_than_three_capture_bursts": [
+      "asinan-jakarta",
+      "ayam-betutu",
+      "ayam-goreng-lengkuas",
+      "bika-ambon",
+      "bir-pletok",
+      "bubur-manado",
+      "cendol",
+      "es-dawet",
+      "gado-gado",
+      "gudeg",
+      "gulai-ikan-mas",
+      "keladi",
+      "kerak-telor",
+      "klappertart",
+      "kolak",
+      "kue-lumpur",
+      "kunyit-asam",
+      "laksa-bogor",
+      "lumpia-semarang",
+      "mie-aceh",
+      "papeda",
+      "pempek-palembang",
+      "rawon-surabaya",
+      "rendang",
+      "rujak-cingur",
+      "sate-ayam-madura",
+      "sate-lilit",
+      "sate-maranggi",
+      "soerabi",
+      "soto-ayam-lamongan",
+      "soto-banjar",
+      "tahu-telur"
+    ],
+    "independent_capture_burst_test_available": false,
+    "recognition_test_independence_warning": "The professional subset contains multi-angle studio bursts of the same plated instance. pHash groups do not prevent all burst-level leakage, and the 1,020-image smartphone domain-shift subset is unavailable in the public transport archive.",
+    "unreferenced_images": [
+      "IMG_7331(1).jpg",
+      "IMG_7630.jpg"
+    ],
+    "corrupt_images": 0,
+    "resolution_count": 407,
+    "top_resolutions": [
+      [
+        "1793x1058",
+        48
+      ],
+      [
+        "1895x1983",
+        44
+      ],
+      [
+        "1796x1134",
+        41
+      ],
+      [
+        "2484x2516",
+        29
+      ],
+      [
+        "2621x2753",
+        29
+      ],
+      [
+        "2353x2253",
+        28
+      ],
+      [
+        "1600x1742",
+        28
+      ],
+      [
+        "1589x944",
+        27
+      ],
+      [
+        "1326x711",
+        27
+      ],
+      [
+        "2195x2059",
+        27
+      ]
+    ],
+    "unused_one_hot_columns": [
+      "nasi-goreng-kampung"
+    ]
+  }
+}

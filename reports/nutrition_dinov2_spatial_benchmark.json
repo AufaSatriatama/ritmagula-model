@@ -1,0 +1,35 @@
+{
+  "model": "facebook/dinov2-small",
+  "feature_version": "dinov2-small-cls-global-spatial-224-v1",
+  "synthetic": false,
+  "selection": {
+    "name": "extra_trees_leaf_3",
+    "calibration": {
+      "mae": [
+        214.48785298102985,
+        24.58331256776505,
+        18.067205962185735,
+        12.863547072119506
+      ],
+      "mape": [
+        0.9556859973372439,
+        1.8183387703271598,
+        2.8712953044856406,
+        2.5712862196314274
+      ],
+      "bias": [
+        -9.588217140921424,
+        -4.982970088057682,
+        2.225342378396554,
+        0.16211312439228276
+      ]
+    }
+  },
+  "test_locked": true,
+  "data_qa": {
+    "rows_with_image": 3197,
+    "rows_missing_targets": 1553,
+    "rows_missing_image_file": 0,
+    "rows_outlier_rejected": 50
+  }
+}

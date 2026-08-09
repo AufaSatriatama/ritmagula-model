@@ -77,7 +77,10 @@ def test_health_and_real_model_metadata() -> None:
     metadata = client.get("/v2/model")
     assert metadata.status_code == 200
     assert metadata.json()["clinical_use_allowed"] is False
-    assert metadata.json()["selected_model"] == "survey_weighted_lightgbm"
+    assert metadata.json()["selected_model"] in {
+        "survey_weighted_lightgbm",
+        "survey_weighted_two_stage_logistic_fallback",
+    }
 
 
 def test_v2_prediction_contract_and_no_store() -> None:

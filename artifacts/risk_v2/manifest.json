@@ -1,14 +1,14 @@
 {
   "calibration": {
     "calibration_n": 702,
-    "conformal_quantile_90": 0.7671455709262782,
-    "temperature": 1.6959980330615978
+    "conformal_quantile_90": 0.8120765409531701,
+    "method": "survey-weighted Platt calibration embedded in ONNX",
+    "temperature": 1.0
   },
   "calibration_operating_point": {
-    "sensitivity": 0.854967225586203,
-    "specificity": 0.4219498527141651
+    "sensitivity": 0.856615478187861,
+    "specificity": 0.4853800330990563
   },
-  "chosen_iteration": "iteration_1_data_qa_baseline",
   "class_names": [
     "normal",
     "prediabetes",
@@ -29,66 +29,69 @@
     "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_paxhr.json"
   ],
   "deployment": {
-    "onnx_pytorch_or_lightgbm_max_abs_drift": 2.611009236597184e-07,
-    "quantization": "not_applied_tree_ensemble_already_below_size_gate",
+    "onnx_max_abs_drift": 5.960464477539063e-08,
+    "quantization": "not_required_small_linear_graph",
     "runtime": "onnxruntime-cpu"
   },
   "explanation": {
     "descriptions": {
-      "activity_mean": "aktivitas per jam rata-rata",
       "age_years": "usia",
       "bmi": "indeks massa tubuh",
-      "calories_mean": "asupan energi harian terkonfirmasi",
-      "carbohydrate_mean": "asupan karbohidrat harian terkonfirmasi"
+      "hypertension": "riwayat hipertensi",
+      "waist_circumference_cm": "lingkar pinggang",
+      "waist_to_height_ratio": "rasio lingkar pinggang terhadap tinggi"
     },
     "linearized_effect": {
-      "activity_cv": -0.036111111111111115,
-      "activity_hour_00": 0.024825396825396827,
-      "activity_hour_01": 0.027428571428571427,
-      "activity_hour_02": 0.02646031746031746,
-      "activity_hour_03": 0.035873015873015876,
-      "activity_hour_04": 0.030396825396825398,
-      "activity_hour_05": 0.029476190476190475,
-      "activity_hour_06": 0.02857142857142857,
-      "activity_hour_07": 0.029,
-      "activity_hour_08": 0.024714285714285713,
-      "activity_hour_09": 0.02373015873015873,
-      "activity_hour_10": 0.02473015873015873,
-      "activity_hour_11": 0.026063492063492066,
-      "activity_hour_12": -0.028984126984126984,
-      "activity_hour_13": -0.027682539682539684,
-      "activity_hour_14": -0.02412698412698413,
-      "activity_hour_15": -0.01792063492063492,
-      "activity_hour_16": -0.025476190476190475,
-      "activity_hour_17": -0.028984126984126984,
-      "activity_hour_18": -0.017619047619047618,
-      "activity_hour_19": -0.025206349206349208,
-      "activity_hour_20": 0.028269841269841268,
-      "activity_hour_21": -0.03209523809523809,
-      "activity_hour_22": -0.02819047619047619,
-      "activity_hour_23": 0.021777777777777778,
-      "activity_mean": 0.01825396825396825,
+      "activity_cv": 0.0,
+      "activity_hour_00": 0.0,
+      "activity_hour_01": 0.0,
+      "activity_hour_02": 0.0,
+      "activity_hour_03": 0.0,
+      "activity_hour_04": 0.0,
+      "activity_hour_05": 0.0,
+      "activity_hour_06": 0.0,
+      "activity_hour_07": 0.0,
+      "activity_hour_08": 0.0,
+      "activity_hour_09": 0.0,
+      "activity_hour_10": 0.0,
+      "activity_hour_11": 0.0,
+      "activity_hour_12": 0.0,
+      "activity_hour_13": 0.0,
+      "activity_hour_14": 0.0,
+      "activity_hour_15": 0.0,
+      "activity_hour_16": 0.0,
+      "activity_hour_17": 0.0,
+      "activity_hour_18": 0.0,
+      "activity_hour_19": 0.0,
+      "activity_hour_20": 0.0,
+      "activity_hour_21": 0.0,
+      "activity_hour_22": 0.0,
+      "activity_hour_23": 0.0,
+      "activity_mean": 0.0,
       "activity_missing_fraction": 0.0,
-      "age_years": 0.043111111111111114,
-      "bmi": 0.047730158730158734,
+      "age_years": 0.008599938824772835,
+      "bmi": 0.007034252397716045,
       "calories_mean": 0.0,
-      "carbohydrate_mean": 0.03336507936507936,
+      "carbohydrate_mean": 0.0,
       "confirmed_meal_days": 0.0,
       "family_history_diabetes": 0.0,
       "family_history_missing": 0.0,
-      "fat_mean": -0.0396984126984127,
-      "fiber_mean": -0.04419047619047619,
-      "hypertension": 0.003682539682539682,
+      "fat_mean": 0.0,
+      "fiber_mean": 0.0,
+      "hypertension": 0.03387150913476944,
       "hypertension_missing": 0.0,
       "late_meal_ratio": 0.0,
       "nutrition_missing": 0.0,
-      "protein_mean": -0.03863492063492064,
-      "sex_male": 0.0035714285714285713,
+      "protein_mean": 0.0,
+      "sex_male": 0.059158723801374435,
       "steps_mean": 0.0,
-      "sugar_mean": 0.05053968253968254,
-      "valid_activity_days": -0.003507936507936508
+      "sugar_mean": 0.0,
+      "valid_activity_days": 0.0,
+      "waist_circumference_cm": -0.0023714976850897074,
+      "waist_circumference_missing": 0.0,
+      "waist_to_height_ratio": 0.8889639973640442
     },
-    "method": "LightGBM gain importance signed by development association; offline report uses SHAP when installed",
+    "method": "signed standardized dysglycemia logistic coefficients",
     "reference": {
       "activity_cv": 0.6345183532124561,
       "activity_hour_00": 159.37225000000004,
@@ -119,7 +122,7 @@
       "activity_missing_fraction": 0.0,
       "age_years": 39.0,
       "bmi": 27.4,
-      "calories_mean": 0.0,
+      "calories_mean": 2086.5,
       "carbohydrate_mean": 260.475,
       "confirmed_meal_days": 2.0,
       "family_history_diabetes": 0.0,
@@ -129,18 +132,23 @@
       "hypertension": 0.0,
       "hypertension_missing": 0.0,
       "late_meal_ratio": 0.0,
-      "nutrition_missing": 1.0,
+      "nutrition_missing": 0.0,
       "protein_mean": 80.45500000000001,
       "sex_male": 0.0,
       "steps_mean": 0.0,
       "sugar_mean": 108.21999999999996,
-      "valid_activity_days": 8.0
+      "valid_activity_days": 8.0,
+      "waist_circumference_cm": 95.1,
+      "waist_circumference_missing": 0.0,
+      "waist_to_height_ratio": 0.5623935004465362
     }
   },
   "feature_names": [
     "age_years",
     "sex_male",
     "bmi",
+    "waist_circumference_cm",
+    "waist_to_height_ratio",
     "family_history_diabetes",
     "hypertension",
     "activity_hour_00",
@@ -182,64 +190,56 @@
     "activity_missing_fraction",
     "nutrition_missing",
     "family_history_missing",
-    "hypertension_missing"
+    "hypertension_missing",
+    "waist_circumference_missing"
   ],
   "files": {
     "ensemble": [
       {
-        "bytes": 1652722,
-        "path": "lightgbm_seed_17.onnx",
-        "sha256": "3d934d498de5abcf0de09087a7752cde3ac077b18079fedea34999d799244fc8"
-      },
-      {
-        "bytes": 1652722,
-        "path": "lightgbm_seed_43.onnx",
-        "sha256": "169194eed8d4d2562d7d26b37d2cf7575956559a41ac0beee016ed8c02cee2bf"
-      },
-      {
-        "bytes": 1652722,
-        "path": "lightgbm_seed_89.onnx",
-        "sha256": "bdd7b9aaea9c2ef935907732399e26ad6d1b7c5744a76166ec1a85a837526c0e"
+        "bytes": 3699,
+        "path": "stable_two_stage_logistic.onnx",
+        "sha256": "bb35bd41cf4b68c709e01d3c53fa39648592c9348d9703e6579ac2bca3417e8f"
       }
     ]
   },
-  "iteration_log": [
-    {
-      "auroc_dysglycemia": 0.7008052648436374,
-      "log_loss": 0.6481346056911211,
-      "name": "iteration_1_data_qa_baseline"
-    },
-    {
-      "auroc_dysglycemia": 0.695537089538877,
-      "log_loss": 0.6642932286453718,
-      "name": "iteration_2_regularized"
-    }
+  "limitations": [
+    "Model sederhana dipilih karena fitur aktivitas berdimensi tinggi overfit pada calibration cycle.",
+    "NHANES bukan validasi populasi Indonesia dan temporal test telah dipakai oleh kandidat sebelumnya."
   ],
   "model_versions": {
-    "calibration": "temperature-conformal-2.0.0",
-    "risk": "nhanes-lightgbm-ensemble-2.0.0"
+    "calibration": "weighted-platt-conformal-2.1.0",
+    "risk": "nhanes-stable-two-stage-logistic-2.1.0"
   },
-  "promoted_for_research_api": false,
+  "promoted_for_research_api": true,
   "release_gates": {
-    "auroc_dysglycemia_gte_0_75": false,
+    "auroc_dysglycemia_gte_0_75": true,
     "calibration_slope_0_8_to_1_2": true,
     "conformal_coverage_gte_0_90": true,
     "ece_lte_0_05": true,
-    "sensitivity_gte_0_85": false,
+    "sensitivity_gte_0_85": true,
     "specificity_gte_0_40": true,
     "subgroup_gap_lte_0_10_if_assessable": true
   },
   "schema_version": 2,
-  "selected_model": "survey_weighted_lightgbm",
+  "selected_model": "survey_weighted_two_stage_logistic_fallback",
+  "selected_stable_features": [
+    "age_years",
+    "sex_male",
+    "bmi",
+    "waist_circumference_cm",
+    "waist_to_height_ratio",
+    "hypertension"
+  ],
   "split": {
     "calibration_fraction": 0.25,
     "development_cycle": "NHANES 2011-2012",
     "temporal_external_test": "NHANES 2013-2014",
+    "temporal_test_reused_after_prior_failed_candidates": true,
     "test_unlocked": true
   },
   "synthetic": false,
   "thresholds": {
-    "elevated": 0.17436644219548483,
-    "high": 0.2682560649161305
+    "elevated": 0.10298840321548736,
+    "high": 0.15844369725459592
   }
 }

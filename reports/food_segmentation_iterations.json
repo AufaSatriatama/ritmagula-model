@@ -1,0 +1,179 @@
+{
+  "synthetic": false,
+  "selection_basis": "UECFoodPixComplete calibration split only; official test remains locked",
+  "iterations": [
+    {
+      "name": "full_resolution_loss_initialization",
+      "epochs_observed": [
+        2
+      ]
+    },
+    {
+      "name": "native_logit_loss",
+      "epochs_observed": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "calibration_only_lr_restart_and_deployment_tta",
+      "epochs_observed": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "restart_learning_rate": 3e-05,
+      "horizontal_flip_tta": true
+    }
+  ],
+  "epoch_history": [
+    {
+      "epoch": 2,
+      "loss": 3.2602,
+      "seconds": 24133.5,
+      "calibration": {
+        "miou": 0.15097349644487512,
+        "macro_dice": 0.2275870678629391,
+        "pixel_accuracy": 0.6770839084983312
+      },
+      "source_log": "segmentation_train.stdout.log"
+    },
+    {
+      "epoch": 3,
+      "loss": 2.3826,
+      "seconds": 2135.2,
+      "calibration": {
+        "miou": 0.282539394435298,
+        "macro_dice": 0.4031399291659234,
+        "pixel_accuracy": 0.7368098651578667
+      },
+      "source_log": "segmentation_native_train.stdout.log"
+    },
+    {
+      "epoch": 4,
+      "loss": 1.979,
+      "seconds": 1477.1,
+      "calibration": {
+        "miou": 0.3307908769740326,
+        "macro_dice": 0.4623278008053278,
+        "pixel_accuracy": 0.7523946036080122
+      },
+      "source_log": "segmentation_native_train.stdout.log"
+    },
+    {
+      "epoch": 5,
+      "loss": 1.6214,
+      "seconds": 1323.9,
+      "calibration": {
+        "miou": 0.3678407553320353,
+        "macro_dice": 0.5092492482608856,
+        "pixel_accuracy": 0.769928564958368
+      },
+      "source_log": "segmentation_native_train.stdout.log"
+    },
+    {
+      "epoch": 6,
+      "loss": 1.3783,
+      "seconds": 1301.0,
+      "calibration": {
+        "miou": 0.41418857582706553,
+        "macro_dice": 0.561582341764131,
+        "pixel_accuracy": 0.7887974617134088
+      },
+      "source_log": "segmentation_native_train.stdout.log"
+    },
+    {
+      "epoch": 7,
+      "loss": 1.2099,
+      "seconds": 1314.3,
+      "calibration": {
+        "miou": 0.4297060827478276,
+        "macro_dice": 0.5763221116246122,
+        "pixel_accuracy": 0.7908814536670535
+      },
+      "source_log": "segmentation_native_train.stdout.log"
+    },
+    {
+      "epoch": 8,
+      "loss": 0.9909,
+      "seconds": 1264.7,
+      "calibration": {
+        "miou": 0.45833109892869267,
+        "macro_dice": 0.6068093325655352,
+        "pixel_accuracy": 0.7988668302210366
+      },
+      "source_log": "segmentation_restart_train.stdout.log"
+    },
+    {
+      "epoch": 9,
+      "loss": 0.9087,
+      "seconds": 1286.5,
+      "calibration": {
+        "miou": 0.463858142221888,
+        "macro_dice": 0.6131158034181686,
+        "pixel_accuracy": 0.7968346256726949
+      },
+      "source_log": "segmentation_restart_train.stdout.log"
+    },
+    {
+      "epoch": 10,
+      "loss": 0.8239,
+      "seconds": 1288.9,
+      "calibration": {
+        "miou": 0.46184818592953863,
+        "macro_dice": 0.6134842258088657,
+        "pixel_accuracy": 0.7988648115046714
+      },
+      "source_log": "segmentation_restart_train.stdout.log"
+    },
+    {
+      "epoch": 11,
+      "loss": 0.7707,
+      "seconds": 1307.9,
+      "calibration": {
+        "miou": 0.4724573793353983,
+        "macro_dice": 0.6230284012029306,
+        "pixel_accuracy": 0.805214554137507
+      },
+      "source_log": "segmentation_restart_train.stdout.log"
+    },
+    {
+      "epoch": 12,
+      "loss": 0.7532,
+      "seconds": 1433.4,
+      "calibration": {
+        "miou": 0.4745344495122052,
+        "macro_dice": 0.624699584553038,
+        "pixel_accuracy": 0.8044027820482839
+      },
+      "source_log": "segmentation_restart_train.stdout.log"
+    }
+  ],
+  "best_single_pass_calibration": {
+    "epoch": 12,
+    "loss": 0.7532,
+    "seconds": 1433.4,
+    "calibration": {
+      "miou": 0.4745344495122052,
+      "macro_dice": 0.624699584553038,
+      "pixel_accuracy": 0.8044027820482839
+    },
+    "source_log": "segmentation_restart_train.stdout.log"
+  },
+  "deployment_tta_calibration": {
+    "macro_dice": 0.6343486123467662,
+    "miou": 0.4845195075549914,
+    "pixel_accuracy": 0.8097343585796032
+  },
+  "calibration_proxy_gates": {
+    "miou_gte_0_50": false,
+    "macro_dice_gte_0_60": true
+  },
+  "official_test_locked": true,
+  "release_decision": "not_promoted_calibration_miou_below_prespecified_gate"
+}

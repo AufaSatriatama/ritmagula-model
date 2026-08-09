@@ -44,6 +44,8 @@ if __name__ == "__main__":
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import psutil
+    import seaborn as sns
+    from sklearn.metrics import confusion_matrix
 
     engine = RiskEngineV2(PROJECT / "artifacts" / "risk_v2")
     test = pd.read_csv(PROJECT / "data" / "processed" / "nhanes_h.csv")
@@ -76,9 +78,10 @@ if __name__ == "__main__":
         ],
         "profile_removed": [
             name for name in names
-            if name in {
-                "age_years", "bmi", "sex_male", "family_history_diabetes",
-                "hypertension", "family_history_missing", "hypertension_missing",
+            if name in set(engine.manifest.get("selected_stable_features", []))
+            or name in {
+                "family_history_diabetes", "family_history_missing",
+                "hypertension_missing",
             }
         ],
     }
@@ -93,13 +96,50 @@ if __name__ == "__main__":
         ablation[label] = float(roc_auc_score(y, ablated_probability, sample_weight=w))
     figure_dir = PROJECT / "reports" / "figures"
     figure_dir.mkdir(parents=True, exist_ok=True)
+    matrix = confusion_matrix(test["label"].to_numpy(dtype=int), np.argmax(calibrated, axis=1), labels=[0, 1, 2])
+    plt.figure(figsize=(5.8, 4.8))
+    sns.heatmap(
+        matrix,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        cbar=False,
+        xticklabels=["normal", "prediabetes", "diabetes-range"],
+        yticklabels=["normal", "prediabetes", "diabetes-range"],
+    )
+    plt.xlabel("Predicted argmax class")
+    plt.ylabel("Observed HbA1c class")
+    plt.title("Risk confusion matrix - temporal benchmark")
+    plt.tight_layout()
+    plt.savefig(figure_dir / "risk_confusion_matrix.png", dpi=180)
+    plt.close()
+
+    confidence = np.max(calibrated, axis=1)
+    correct = np.argmax(calibrated, axis=1) == test["label"].to_numpy(dtype=int)
+    observed, expected = [], []
+    for lower, upper in zip(np.linspace(0, 1, 11)[:-1], np.linspace(0, 1, 11)[1:], strict=True):
+        members = (confidence > lower) & (confidence <= upper)
+        if np.any(members):
+            expected.append(float(np.average(confidence[members], weights=w[members])))
+            observed.append(float(np.average(correct[members], weights=w[members])))
+    plt.figure(figsize=(5.5, 4.5))
+    plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
+    plt.plot(expected, observed, marker="o", color="#0C7C86")
+    plt.xlabel("Survey-weighted mean confidence")
+    plt.ylabel("Survey-weighted observed accuracy")
+    plt.title("Risk reliability - temporal benchmark")
+    plt.grid(alpha=0.2)
+    plt.tight_layout()
+    plt.savefig(figure_dir / "risk_reliability.png", dpi=180)
+    plt.close()
+
     plt.figure(figsize=(7.2, 4.2))
     plt.plot(thresholds, model_nb, label="Frozen RitmaGula model", linewidth=2)
     plt.plot(thresholds, all_nb, label="Refer all", linestyle="--")
     plt.axhline(0, color="black", linewidth=1, label="Refer none")
     plt.xlabel("Dysglycemia referral threshold")
     plt.ylabel("Survey-weighted net benefit")
-    plt.title("Decision curve — NHANES 2013–2014 temporal test")
+    plt.title("Decision curve - NHANES 2013-2014 temporal test")
     plt.legend(frameon=False)
     plt.grid(alpha=0.2)
     plt.tight_layout()

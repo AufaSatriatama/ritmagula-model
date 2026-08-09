@@ -1,0 +1,7 @@
+migrating checkpoint from full-resolution to native-logit loss
+resumed segformer_b0 at epoch 3
+segformer_b0 epoch=3/8 loss=2.3826 seconds=2135.2 calibration={'miou': 0.282539394435298, 'macro_dice': 0.4031399291659234, 'pixel_accuracy': 0.7368098651578667}
+segformer_b0 epoch=4/8 loss=1.9790 seconds=1477.1 calibration={'miou': 0.3307908769740326, 'macro_dice': 0.4623278008053278, 'pixel_accuracy': 0.7523946036080122}
+segformer_b0 epoch=5/8 loss=1.6214 seconds=1323.9 calibration={'miou': 0.3678407553320353, 'macro_dice': 0.5092492482608856, 'pixel_accuracy': 0.769928564958368}
+segformer_b0 epoch=6/8 loss=1.3783 seconds=1301.0 calibration={'miou': 0.41418857582706553, 'macro_dice': 0.561582341764131, 'pixel_accuracy': 0.7887974617134088}
+segformer_b0 epoch=7/8 loss=1.2099 seconds=1314.3 calibration={'miou': 0.4297060827478276, 'macro_dice': 0.5763221116246122, 'pixel_accuracy': 0.7908814536670535}

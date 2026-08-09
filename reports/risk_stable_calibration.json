@@ -1,0 +1,7 @@
+{
+  "calibration_operating_point": {
+    "sensitivity": 0.856615478187861,
+    "specificity": 0.4853800330990563
+  },
+  "temporal_test_locked": true
+}

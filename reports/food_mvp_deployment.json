@@ -1,0 +1,42 @@
+{
+  "candidate_contract": {
+    "image_nutrition_suppressed_every_run": true,
+    "requires_confirmation_every_run": true,
+    "top3_every_run": true
+  },
+  "clinical_use_allowed": false,
+  "confirmation_contract": {
+    "interval_contains_estimate": true,
+    "journal_ready": true,
+    "profile_version": "tkpi-assist-2020-1.0.0",
+    "status": "confirmed"
+  },
+  "deployable_bundle": {
+    "bytes": 95972445,
+    "excluded_unpromoted_nutrition_ensemble_from_container": true,
+    "mebibytes": 91.52645587921143,
+    "target_lte_512_mib": true
+  },
+  "latency_ms": {
+    "maximum": 1005.7873999976437,
+    "median": 734.6650999970734,
+    "p95": 793.0035799981852,
+    "target_p95_lte_3000": true
+  },
+  "limitations": [
+    "Candidate recognition is experimental and failed the prior external domain gate.",
+    "Nutrition uses exact or explicitly marked analog TKPI priors plus user-entered portion/modifiers.",
+    "This is an engineering latency audit, not a food accuracy or clinical validation study."
+  ],
+  "model_versions": {
+    "nutrition": "tkpi-assist-2020-1.0.0",
+    "recognizer": "indonesian-food-efficientnetv2s-2.0.0-experimental-assist",
+    "segmenter": "segformer-b0-uec-calibration-assist-1.0.0"
+  },
+  "natural_audit_dataset": "CGMacros photographs; images not copied into report",
+  "runs": 24,
+  "sample_photos": 8,
+  "schema_version": 1,
+  "serving_mode": "mvp_assist",
+  "synthetic": false
+}

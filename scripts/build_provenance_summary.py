@@ -11,7 +11,9 @@ OMIT = {"raw_path", "extracted_path"}
 KEEP = {
     "key", "title", "version", "url", "resolved_url", "citation_url", "doi",
     "license", "license_url", "accessed_at_utc", "sha256", "bytes",
-    "sample_count_on_disk", "expected_samples", "synthetic", "notes",
+    "sample_count_on_disk", "labeled_sample_count", "active_classes",
+    "expected_samples", "synthetic", "notes",
+    "transport_revision", "transport_warning", "sha256_scheme",
 }
 
 

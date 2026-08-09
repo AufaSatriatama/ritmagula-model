@@ -58,6 +58,17 @@ def sha256_file(path: str | Path, chunk_size: int = 8 * 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def aggregate_file_descriptors(descriptors: Iterable[dict[str, Any]]) -> str:
+    """Hash an ordered set of file identities without concatenating large files."""
+    normalized = []
+    for descriptor in descriptors:
+        path = Path(descriptor["path"])
+        normalized.append(
+            f"{path.name}:{descriptor['bytes']}:{str(descriptor['sha256']).lower()}"
+        )
+    return hashlib.sha256("\n".join(sorted(normalized)).encode("utf-8")).hexdigest()
+
+
 def _safe_member_path(destination: Path, member_name: str) -> Path:
     target = (destination / member_name).resolve()
     destination = destination.resolve()
@@ -93,23 +104,26 @@ def _download_atomic(url: str, destination: Path, timeout_seconds: int = 120) ->
         url,
         headers={"User-Agent": "RitmaGula-research-downloader/2.0"},
     )
-    with tempfile.NamedTemporaryFile(
-        prefix=destination.name + ".",
-        suffix=".partial",
-        dir=destination.parent,
-        delete=False,
-    ) as temp:
-        temp_path = Path(temp.name)
-        try:
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix=destination.name + ".",
+            suffix=".partial",
+            dir=destination.parent,
+            delete=False,
+        ) as temp:
+            temp_path = Path(temp.name)
             with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
                 final_url = response.geturl()
                 content_type = response.headers.get("Content-Type")
                 shutil.copyfileobj(response, temp, length=8 * 1024 * 1024)
             temp.flush()
             os.fsync(temp.fileno())
-        except Exception:
+    except Exception:
+        if temp_path is not None:
             temp_path.unlink(missing_ok=True)
-            raise
+        raise
+    assert temp_path is not None
     temp_path.replace(destination)
     return {"resolved_url": final_url, "content_type": content_type}
 
@@ -191,12 +205,26 @@ def load_natural_manifest(path: str | Path, *, verify_file: bool = True) -> dict
     if missing:
         raise ProvenanceError(f"provenance fields missing: {', '.join(missing)}")
     if verify_file:
-        raw_path = Path(manifest["raw_path"])
-        if not raw_path.is_file():
-            raise ProvenanceError(f"dataset file missing: {raw_path}")
-        actual = sha256_file(raw_path)
-        if actual != manifest["sha256"]:
-            raise ProvenanceError(f"dataset checksum changed: {raw_path}")
+        raw_files = manifest.get("raw_files")
+        if raw_files:
+            for descriptor in raw_files:
+                raw_path = Path(descriptor["path"])
+                if not raw_path.is_file():
+                    raise ProvenanceError(f"dataset file missing: {raw_path}")
+                if raw_path.stat().st_size != int(descriptor["bytes"]):
+                    raise ProvenanceError(f"dataset size changed: {raw_path}")
+                actual = sha256_file(raw_path)
+                if actual != descriptor["sha256"]:
+                    raise ProvenanceError(f"dataset checksum changed: {raw_path}")
+            if aggregate_file_descriptors(raw_files) != manifest["sha256"]:
+                raise ProvenanceError("multi-file dataset aggregate checksum changed")
+        else:
+            raw_path = Path(manifest["raw_path"])
+            if not raw_path.is_file():
+                raise ProvenanceError(f"dataset file missing: {raw_path}")
+            actual = sha256_file(raw_path)
+            if actual != manifest["sha256"]:
+                raise ProvenanceError(f"dataset checksum changed: {raw_path}")
     return manifest
 
 

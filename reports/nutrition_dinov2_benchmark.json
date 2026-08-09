@@ -1,0 +1,51 @@
+{
+  "model": "facebook/dinov2-small",
+  "feature_version": "dinov2-small-cls-224-v1",
+  "synthetic": false,
+  "pretraining_data": "LVD-142M curated natural images; self-supervised",
+  "model_license": "FAIR Noncommercial Research License",
+  "source": "https://github.com/facebookresearch/dinov2",
+  "selection": {
+    "alpha": 1000.0,
+    "log_target": false,
+    "calibration": {
+      "mae": [
+        214.8416748046875,
+        24.87641143798828,
+        16.794572830200195,
+        12.909195899963379
+      ],
+      "mape": [
+        0.89118492603302,
+        1.8618907928466797,
+        2.4924838542938232,
+        2.387242555618286
+      ],
+      "bias": [
+        -2.7646124362945557,
+        -3.7182960510253906,
+        2.951185941696167,
+        0.13239598274230957
+      ]
+    }
+  },
+  "additional_calibration_candidates": {
+    "knn_best_calorie_mae": 216.83,
+    "extra_trees_best_calorie_mae": 211.13,
+    "mlp_ensemble": {
+      "width": 256,
+      "seeds": [17, 43, 89],
+      "mae": [206.95444, 24.516245, 15.93512, 12.53812],
+      "mape": [0.7389319, 1.521404, 1.6706401, 1.8181928],
+      "bias": [-45.506382, -3.8942122, 1.3561865, -0.9345627]
+    },
+    "selection_note": "Test remained locked; none met the pre-specified calibration proxy for the 120 kcal release gate."
+  },
+  "test_locked": true,
+  "data_qa": {
+    "rows_with_image": 3197,
+    "rows_missing_targets": 1553,
+    "rows_missing_image_file": 0,
+    "rows_outlier_rejected": 50
+  }
+}

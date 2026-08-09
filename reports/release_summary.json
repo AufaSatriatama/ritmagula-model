@@ -1,177 +1,802 @@
 {
   "schema_version": 2,
-  "release": "2.0.0-research",
+  "release": "2.1.0-research",
   "synthetic": false,
   "clinical_use_allowed": false,
   "commercial_use_allowed": false,
-  "release_decision": "not_promoted_model_gates_failed",
+  "release_decision": "risk_promoted_food_unavailable",
+  "mvp_release_decision": "risk_promoted_food_assist_ready",
   "risk": {
-    "selected_model": "survey_weighted_lightgbm",
-    "promoted": false,
+    "selected_model": "survey_weighted_two_stage_logistic_fallback",
+    "promoted": true,
     "release_gates": {
-      "auroc_dysglycemia_gte_0_75": false,
+      "auroc_dysglycemia_gte_0_75": true,
       "calibration_slope_0_8_to_1_2": true,
       "conformal_coverage_gte_0_90": true,
       "ece_lte_0_05": true,
-      "sensitivity_gte_0_85": false,
+      "sensitivity_gte_0_85": true,
       "specificity_gte_0_40": true,
       "subgroup_gap_lte_0_10_if_assessable": true
     },
     "temporal_external_test": {
       "auroc_bootstrap_95": {
-        "lower_95": 0.696797218202511,
+        "lower_95": 0.7250992115206913,
         "replicates_valid": 1000,
-        "upper_95": 0.7487099146288002
+        "upper_95": 0.775031030268755
       },
-      "auroc_dysglycemia": 0.7222062107472143,
-      "brier_dysglycemia": 0.1725971492549419,
-      "calibration_slope": 0.8380688731793281,
+      "auroc_dysglycemia": 0.7507405645551527,
+      "brier_dysglycemia": 0.12912355648285184,
+      "calibration_slope": 1.1295901956063983,
       "class_counts": {
         "0": 2294,
         "1": 587,
         "2": 59
       },
-      "conformal_coverage": 0.9425679402532593,
+      "conformal_coverage": 0.9520758308766795,
       "confusion_matrix": [
         [
-          1892,
-          392,
-          10
+          2258,
+          36,
+          0
         ],
         [
-          349,
-          232,
-          6
+          536,
+          49,
+          2
         ],
         [
-          26,
-          28,
-          5
+          54,
+          5,
+          0
         ]
       ],
-      "ece_multiclass": 0.04084012128798292,
-      "mean_prediction_set_size": 1.596012674732095,
+      "ece_multiclass": 0.02755827818361468,
+      "mean_prediction_set_size": 1.4885013161858456,
       "n": 2940,
-      "sensitivity": 0.8419358423729563,
+      "sensitivity": 0.8805548838316194,
       "sex_subgroup": {
         "gate_assessable": true,
         "groups": {
           "1": {
             "assessed": true,
             "events": 310,
-            "sensitivity": 0.8508300214244553
+            "sensitivity": 0.9061440836743895
           },
           "2": {
             "assessed": true,
             "events": 336,
-            "sensitivity": 0.8339377868148391
+            "sensitivity": 0.8575438964380452
           }
         },
-        "max_sensitivity_gap": 0.016892234609616197
+        "max_sensitivity_gap": 0.048600187236344294
       },
-      "specificity": 0.4503398578844633
+      "specificity": 0.4517005149434434
+    }
+  },
+  "risk_deep_candidate": {
+    "selected_model": "gated_ordinal_fusion_experimental",
+    "promoted": false,
+    "release_gates": {
+      "auroc_dysglycemia_gte_0_75": false,
+      "auroc_improvement_gte_0_01": true,
+      "brier_not_worse_by_0_01": false,
+      "calibration_slope_0_8_to_1_2": false,
+      "conformal_coverage_gte_0_90": false,
+      "ece_lte_0_05": false,
+      "sensitivity_gte_0_85": true,
+      "specificity_gte_0_40": false,
+      "subgroup_gap_lte_0_10_if_assessable": true
+    },
+    "temporal_external_test": {
+      "auroc_bootstrap_95": {
+        "lower_95": 0.714979793194632,
+        "replicates_valid": 1000,
+        "upper_95": 0.7651244362947895
+      },
+      "auroc_dysglycemia": 0.7407644825408366,
+      "brier_dysglycemia": 0.27749764412455286,
+      "calibration_slope": 0.7265334653470448,
+      "class_counts": {
+        "0": 2294,
+        "1": 587,
+        "2": 59
+      },
+      "conformal_coverage": 0.8926351916183065,
+      "confusion_matrix": [
+        [
+          1582,
+          332,
+          380
+        ],
+        [
+          205,
+          149,
+          233
+        ],
+        [
+          13,
+          13,
+          33
+        ]
+      ],
+      "ece_multiclass": 0.07002637455399974,
+      "mean_prediction_set_size": 2.1932249505757375,
+      "n": 2940,
+      "sensitivity": 0.9061326792657031,
+      "sex_subgroup": {
+        "gate_assessable": true,
+        "groups": {
+          "1": {
+            "assessed": true,
+            "events": 310,
+            "sensitivity": 0.9334199623973424
+          },
+          "2": {
+            "assessed": true,
+            "events": 336,
+            "sensitivity": 0.8815946971480464
+          }
+        },
+        "max_sensitivity_gap": 0.05182526524929598
+      },
+      "specificity": 0.3965319315435908
+    },
+    "historical_lightgbm_comparison": {
+      "baseline_auroc": 0.7222062107472143,
+      "baseline_brier": 0.1725971492549419,
+      "deep_auroc": 0.7407644825408366,
+      "deep_brier": 0.27749764412455286,
+      "delta_auroc": 0.01855827179362235
+    },
+    "comparison_to_current_selected_fallback": {
+      "selected_fallback_auroc": 0.7507405645551527,
+      "selected_fallback_brier": 0.12912355648285184,
+      "deep_auroc": 0.7407644825408366,
+      "deep_brier": 0.27749764412455286,
+      "delta_auroc": -0.009976082014316101,
+      "brier_delta": 0.148374087641701,
+      "promotion_rule_passed": false
     }
   },
   "food_recognition": {
     "promoted": false,
+    "internal_test_valid_for_promotion": false,
+    "external_domain_audit": {
+      "synthetic": false,
+      "dataset_manifest": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\indonesian_food_mendeley.json",
+      "scope": "seven overlapping coarse labels plus three unknown classes; not a 34-class replacement",
+      "sample_counts": {
+        "bakso": 100,
+        "bebek_betutu": 100,
+        "gado_gado": 100,
+        "gudeg": 100,
+        "nasi_goreng": 100,
+        "pempek": 100,
+        "rawon": 100,
+        "rendang": 100,
+        "sate": 100,
+        "soto": 100
+      },
+      "cross_dataset_phash_threshold": 4,
+      "cross_dataset_near_duplicates_excluded": 0,
+      "known_coarse": {
+        "n": 700,
+        "accuracy": 0.2042857142857143,
+        "macro_f1": 0.21321434715764412
+      },
+      "unknown_detection": {
+        "n_unknown": 300,
+        "recall": 0.96,
+        "known_acceptance_rate": 0.054285714285714284
+      },
+      "limitations": [
+        "The external dataset originated from reviewed web-search images and can contain label noise.",
+        "Only seven coarse In-TFK label groups overlap; the missing smartphone subset is still required for promotion."
+      ]
+    },
     "metrics": {
-      "n_test": 1340,
-      "macro_f1": 0.6155507678153855,
-      "top1_accuracy": 0.6268656716417911,
-      "top3_accuracy": 0.8537313432835821,
-      "ece": 0.04388816746417241,
-      "calibration_temperature": 0.3806630384521379
+      "n_test": 237,
+      "macro_f1": 1.0,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0,
+      "ece": 0.022555501521532417,
+      "calibration_temperature": 0.25
     },
     "gates": {
-      "macro_f1_gte_0_75": false,
-      "top3_accuracy_gte_0_90": false,
-      "ece_lte_0_08": true
+      "macro_f1_gte_0_75": true,
+      "top3_accuracy_gte_0_90": true,
+      "ece_lte_0_08": true,
+      "independent_capture_or_domain_shift_test": false
     }
   },
   "food_nutrition": {
-    "metrics": {
-      "n_test_images": 374,
-      "n_test_participants": 9,
-      "per_target": {
-        "calories": {
-          "mae": 293.5976257324219,
-          "mape": 0.7471925616264343,
-          "bias": -230.86349487304688,
-          "coverage_90": 0.9224598930481284
+    "frozen_test_baseline": {
+      "metrics": {
+        "n_test_images": 374,
+        "n_test_participants": 9,
+        "per_target": {
+          "calories": {
+            "mae": 252.0499267578125,
+            "mape": 0.9769869446754456,
+            "bias": -105.3426513671875,
+            "coverage_90": 0.9278074866310161
+          },
+          "carbohydrate": {
+            "mae": 25.429922103881836,
+            "mape": 1.3080196380615234,
+            "bias": -7.762992858886719,
+            "coverage_90": 0.9251336898395722
+          },
+          "protein": {
+            "mae": 17.802291870117188,
+            "mape": 2.9683849811553955,
+            "bias": -4.239602565765381,
+            "coverage_90": 0.893048128342246
+          },
+          "fat": {
+            "mae": 12.668174743652344,
+            "mape": 1.9819755554199219,
+            "bias": -6.100244998931885,
+            "coverage_90": 0.9224598930481284
+          }
         },
-        "carbohydrate": {
-          "mae": 32.45465087890625,
-          "mape": 0.869480550289154,
-          "bias": -27.724594116210938,
-          "coverage_90": 0.8957219251336899
-        },
-        "protein": {
-          "mae": 19.2434139251709,
-          "mape": 2.1385388374328613,
-          "bias": -11.851205825805664,
-          "coverage_90": 0.9090909090909091
-        },
-        "fat": {
-          "mae": 12.884224891662598,
-          "mape": 1.8786542415618896,
-          "bias": -4.825432300567627,
-          "coverage_90": 0.9037433155080213
+        "atwater_absolute_error_kcal": 28.483129501342773,
+        "mass": {
+          "source": "frozen Nutrition5k checkpoint",
+          "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
+          "reported_nutrition5k_mae_g": 26.2
         }
       },
-      "atwater_absolute_error_kcal": 33.42732238769531,
-      "mass": {
-        "source": "frozen Nutrition5k checkpoint",
-        "cgmacros_evaluation": "not possible; CGMacros has no measured mass grams",
-        "reported_nutrition5k_mae_g": 26.2
+      "gates": {
+        "calorie_mae_lte_120": false,
+        "calorie_mape_lte_0_30": false,
+        "calorie_absolute_bias_lte_30": false,
+        "calorie_coverage_0_80_to_0_95": true,
+        "combined_model_weights_lte_512mb": true
+      },
+      "promoted": false,
+      "split": {
+        "development": {
+          "participants": 27,
+          "images": 892
+        },
+        "calibration": {
+          "participants": 9,
+          "images": 328
+        },
+        "test": {
+          "participants": 9,
+          "images": 374
+        }
+      },
+      "data_qa": {
+        "rows_with_image": 3197,
+        "rows_missing_targets": 1553,
+        "rows_missing_image_file": 0,
+        "rows_outlier_rejected": 50
       }
     },
-    "gates": {
-      "calorie_mae_lte_120": false,
-      "calorie_mape_lte_0_30": false,
-      "calorie_absolute_bias_lte_30": false,
-      "calorie_coverage_0_80_to_0_95": true,
-      "combined_model_weights_lte_512mb": true
-    },
-    "promoted": false,
-    "split": {
-      "development": {
-        "participants": 27,
-        "images": 892
+    "calibration_only_iterations": {
+      "synthetic": false,
+      "selection_basis": "CGMacros calibration participants only; test was not reopened for these candidates",
+      "iterations": [
+        {
+          "name": "dinov2_frozen_cls_extratrees",
+          "calibration": {
+            "mae": [
+              214.8416748046875,
+              24.87641143798828,
+              16.794572830200195,
+              12.909195899963379
+            ],
+            "mape": [
+              0.89118492603302,
+              1.8618907928466797,
+              2.4924838542938232,
+              2.387242555618286
+            ],
+            "bias": [
+              -2.7646124362945557,
+              -3.7182960510253906,
+              2.951185941696167,
+              0.13239598274230957
+            ]
+          },
+          "test_locked": true
+        },
+        {
+          "name": "dinov2_spatial_pooling_extratrees",
+          "calibration": {
+            "mae": [
+              214.48785298102985,
+              24.58331256776505,
+              18.067205962185735,
+              12.863547072119506
+            ],
+            "mape": [
+              0.9556859973372439,
+              1.8183387703271598,
+              2.8712953044856406,
+              2.5712862196314274
+            ],
+            "bias": [
+              -9.588217140921424,
+              -4.982970088057682,
+              2.225342378396554,
+              0.16211312439228276
+            ]
+          },
+          "test_locked": true
+        },
+        {
+          "name": "dinov2_spatial_token_head",
+          "calibration": {
+            "n": 328,
+            "per_target": {
+              "calories": {
+                "mae": 207.6709747314453,
+                "mape": 0.7099336981773376,
+                "bias": -39.75685501098633
+              },
+              "carbohydrate": {
+                "mae": 24.039920806884766,
+                "mape": 1.259642481803894,
+                "bias": -11.326004981994629
+              },
+              "protein": {
+                "mae": 14.873031616210938,
+                "mape": 1.266516089439392,
+                "bias": -4.192598819732666
+              },
+              "fat": {
+                "mae": 12.05980110168457,
+                "mape": 1.4018219709396362,
+                "bias": -4.730232238769531
+              }
+            }
+          },
+          "test_locked": true
+        },
+        {
+          "name": "dinov2_last_blocks_finetuned",
+          "calibration": {
+            "n": 328,
+            "per_target": {
+              "calories": {
+                "mae": 204.5380096435547,
+                "mape": 0.6778391599655151,
+                "bias": -50.313804626464844
+              },
+              "carbohydrate": {
+                "mae": 23.7640380859375,
+                "mape": 1.458807349205017,
+                "bias": -9.348767280578613
+              },
+              "protein": {
+                "mae": 14.522234916687012,
+                "mape": 1.1381020545959473,
+                "bias": -6.29377555847168
+              },
+              "fat": {
+                "mae": 11.710393905639648,
+                "mape": 1.3761500120162964,
+                "bias": -4.94734001159668
+              }
+            }
+          },
+          "test_locked": true
+        },
+        {
+          "name": "nutriconsistnet_last_stage_256",
+          "calibration": {
+            "n": 328,
+            "per_target": {
+              "calories": {
+                "mae": 266.6207275390625,
+                "mape": 0.8657427430152893,
+                "bias": -166.4307403564453
+              },
+              "carbohydrate": {
+                "mae": 30.651796340942383,
+                "mape": 1.5483264923095703,
+                "bias": -15.702692985534668
+              },
+              "protein": {
+                "mae": 19.28188133239746,
+                "mape": 3.0022172927856445,
+                "bias": -1.094813346862793
+              },
+              "fat": {
+                "mae": 13.162823677062988,
+                "mape": 1.8885517120361328,
+                "bias": -5.8989973068237305
+              }
+            }
+          },
+          "epochs_observed": 1,
+          "stopped_without_test": true,
+          "test_locked": true
+        },
+        {
+          "name": "nutriconsistnet_last_stage_320",
+          "calibration": {
+            "n": 328,
+            "per_target": {
+              "calories": {
+                "mae": 259.7984924316406,
+                "mape": 0.8999727964401245,
+                "bias": -121.61735534667969
+              },
+              "carbohydrate": {
+                "mae": 30.416744232177734,
+                "mape": 1.5972611904144287,
+                "bias": -15.24277400970459
+              },
+              "protein": {
+                "mae": 19.653669357299805,
+                "mape": 3.0452170372009277,
+                "bias": -0.6970811486244202
+              },
+              "fat": {
+                "mae": 13.518057823181152,
+                "mape": 1.944131851196289,
+                "bias": -5.486618995666504
+              }
+            }
+          },
+          "epochs_observed": 2,
+          "stopped_without_test": true,
+          "test_locked": true
+        }
+      ],
+      "selected_experimental_candidate": {
+        "name": "dinov2_last_blocks_finetuned",
+        "calibration": {
+          "n": 328,
+          "per_target": {
+            "calories": {
+              "mae": 204.5380096435547,
+              "mape": 0.6778391599655151,
+              "bias": -50.313804626464844
+            },
+            "carbohydrate": {
+              "mae": 23.7640380859375,
+              "mape": 1.458807349205017,
+              "bias": -9.348767280578613
+            },
+            "protein": {
+              "mae": 14.522234916687012,
+              "mape": 1.1381020545959473,
+              "bias": -6.29377555847168
+            },
+            "fat": {
+              "mae": 11.710393905639648,
+              "mape": 1.3761500120162964,
+              "bias": -4.94734001159668
+            }
+          }
+        },
+        "test_locked": true
       },
-      "calibration": {
-        "participants": 9,
-        "images": 328
+      "calibration_proxy_gates": {
+        "calorie_mae_lte_120": false,
+        "calorie_mape_lte_0_30": false,
+        "calorie_absolute_bias_lte_30": false
       },
-      "test": {
-        "participants": 9,
-        "images": 374
-      }
-    },
-    "data_qa": {
-      "rows_with_image": 3197,
-      "rows_missing_targets": 1553,
-      "rows_missing_image_file": 0,
-      "rows_outlier_rejected": 50
+      "release_decision": "not_promoted_calibration_far_below_prespecified_gate",
+      "test_locked_for_new_candidates": true,
+      "limitations": [
+        "CGMacros supplies meal totals but no measured food mass for each image.",
+        "A single uncontrolled RGB image does not identify hidden ingredients or depth reliably.",
+        "Nutrition remains an interval requiring user correction; it is excluded from risk inference until confirmed."
+      ]
     }
   },
   "food_segmenter": {
     "promoted": false,
-    "reason": "UECFoodPixComplete experiment not executed in this release"
+    "evaluation": {
+      "artifact": {
+        "bytes": 15211424,
+        "path": "experiments\\segformer_b0.onnx",
+        "sha256": "a4cab06f62b9f5ce0a440cd97dd527ec05f9218db75059dec655afa1a7023868"
+      },
+      "candidate_calibration_metrics": {
+        "segformer_b0": {
+          "macro_dice": 0.6343486123467662,
+          "miou": 0.4845195075549914,
+          "pixel_accuracy": 0.8097343585796032
+        }
+      },
+      "iteration_summary": {
+        "best_single_pass_calibration": {
+          "calibration": {
+            "macro_dice": 0.624699584553038,
+            "miou": 0.4745344495122052,
+            "pixel_accuracy": 0.8044027820482839
+          },
+          "epoch": 12,
+          "loss": 0.7532,
+          "seconds": 1433.4,
+          "source_log": "segmentation_restart_train.stdout.log"
+        },
+        "calibration_proxy_gates": {
+          "macro_dice_gte_0_60": true,
+          "miou_gte_0_50": false
+        },
+        "deployment_tta_calibration": {
+          "macro_dice": 0.6343486123467662,
+          "miou": 0.4845195075549914,
+          "pixel_accuracy": 0.8097343585796032
+        },
+        "epoch_history": [
+          {
+            "calibration": {
+              "macro_dice": 0.2275870678629391,
+              "miou": 0.15097349644487512,
+              "pixel_accuracy": 0.6770839084983312
+            },
+            "epoch": 2,
+            "loss": 3.2602,
+            "seconds": 24133.5,
+            "source_log": "segmentation_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.4031399291659234,
+              "miou": 0.282539394435298,
+              "pixel_accuracy": 0.7368098651578667
+            },
+            "epoch": 3,
+            "loss": 2.3826,
+            "seconds": 2135.2,
+            "source_log": "segmentation_native_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.4623278008053278,
+              "miou": 0.3307908769740326,
+              "pixel_accuracy": 0.7523946036080122
+            },
+            "epoch": 4,
+            "loss": 1.979,
+            "seconds": 1477.1,
+            "source_log": "segmentation_native_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.5092492482608856,
+              "miou": 0.3678407553320353,
+              "pixel_accuracy": 0.769928564958368
+            },
+            "epoch": 5,
+            "loss": 1.6214,
+            "seconds": 1323.9,
+            "source_log": "segmentation_native_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.561582341764131,
+              "miou": 0.41418857582706553,
+              "pixel_accuracy": 0.7887974617134088
+            },
+            "epoch": 6,
+            "loss": 1.3783,
+            "seconds": 1301.0,
+            "source_log": "segmentation_native_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.5763221116246122,
+              "miou": 0.4297060827478276,
+              "pixel_accuracy": 0.7908814536670535
+            },
+            "epoch": 7,
+            "loss": 1.2099,
+            "seconds": 1314.3,
+            "source_log": "segmentation_native_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.6068093325655352,
+              "miou": 0.45833109892869267,
+              "pixel_accuracy": 0.7988668302210366
+            },
+            "epoch": 8,
+            "loss": 0.9909,
+            "seconds": 1264.7,
+            "source_log": "segmentation_restart_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.6131158034181686,
+              "miou": 0.463858142221888,
+              "pixel_accuracy": 0.7968346256726949
+            },
+            "epoch": 9,
+            "loss": 0.9087,
+            "seconds": 1286.5,
+            "source_log": "segmentation_restart_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.6134842258088657,
+              "miou": 0.46184818592953863,
+              "pixel_accuracy": 0.7988648115046714
+            },
+            "epoch": 10,
+            "loss": 0.8239,
+            "seconds": 1288.9,
+            "source_log": "segmentation_restart_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.6230284012029306,
+              "miou": 0.4724573793353983,
+              "pixel_accuracy": 0.805214554137507
+            },
+            "epoch": 11,
+            "loss": 0.7707,
+            "seconds": 1307.9,
+            "source_log": "segmentation_restart_train.stdout.log"
+          },
+          {
+            "calibration": {
+              "macro_dice": 0.624699584553038,
+              "miou": 0.4745344495122052,
+              "pixel_accuracy": 0.8044027820482839
+            },
+            "epoch": 12,
+            "loss": 0.7532,
+            "seconds": 1433.4,
+            "source_log": "segmentation_restart_train.stdout.log"
+          }
+        ],
+        "iterations": [
+          {
+            "epochs_observed": [
+              2
+            ],
+            "name": "full_resolution_loss_initialization"
+          },
+          {
+            "epochs_observed": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "name": "native_logit_loss"
+          },
+          {
+            "epochs_observed": [
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "horizontal_flip_tta": true,
+            "name": "calibration_only_lr_restart_and_deployment_tta",
+            "restart_learning_rate": 3e-05
+          }
+        ],
+        "official_test_locked": true,
+        "release_decision": "not_promoted_calibration_miou_below_prespecified_gate",
+        "selection_basis": "UECFoodPixComplete calibration split only; official test remains locked",
+        "synthetic": false
+      },
+      "onnx_parity_max_abs": 4.291534423828125e-06,
+      "release_gates": {
+        "calibration_candidate_ready": false,
+        "full_dataset_evaluation": true,
+        "macro_dice_gte_0_60": false,
+        "miou_gte_0_50": false,
+        "official_test_unlocked": false
+      },
+      "resource_limited": false,
+      "sample_counts": {
+        "calibration": 1353,
+        "development": 7647,
+        "test": 0
+      },
+      "selected": "segformer_b0",
+      "test_metrics": null,
+      "test_reuse_prohibited": false,
+      "training": {
+        "batch_size": 8,
+        "class_weighting": "inverse-sqrt development pixels; background capped at 0.25",
+        "epochs": 12,
+        "horizontal_flip_tta": true,
+        "input_size": 256,
+        "iteration_summary": "reports\\food_segmentation_iterations.json",
+        "loss_resolution": "native model logits; masks downsampled with nearest neighbour",
+        "pretraining": "nvidia/segformer-b0-finetuned-ade-512-512",
+        "restart_learning_rate": 3e-05,
+        "warmup_epochs": 1,
+        "workers": 2
+      }
+    }
+  },
+  "food_mvp_assist": {
+    "ready": true,
+    "strict_component_promotion_unchanged": true,
+    "requires_user_confirmation": true,
+    "image_only_nutrition_serving": false,
+    "deployment_audit": {
+      "candidate_contract": {
+        "image_nutrition_suppressed_every_run": true,
+        "requires_confirmation_every_run": true,
+        "top3_every_run": true
+      },
+      "clinical_use_allowed": false,
+      "confirmation_contract": {
+        "interval_contains_estimate": true,
+        "journal_ready": true,
+        "profile_version": "tkpi-assist-2020-1.0.0",
+        "status": "confirmed"
+      },
+      "deployable_bundle": {
+        "bytes": 95972445,
+        "excluded_unpromoted_nutrition_ensemble_from_container": true,
+        "mebibytes": 91.52645587921143,
+        "target_lte_512_mib": true
+      },
+      "latency_ms": {
+        "maximum": 1005.7873999976437,
+        "median": 734.6650999970734,
+        "p95": 793.0035799981852,
+        "target_p95_lte_3000": true
+      },
+      "limitations": [
+        "Candidate recognition is experimental and failed the prior external domain gate.",
+        "Nutrition uses exact or explicitly marked analog TKPI priors plus user-entered portion/modifiers.",
+        "This is an engineering latency audit, not a food accuracy or clinical validation study."
+      ],
+      "model_versions": {
+        "nutrition": "tkpi-assist-2020-1.0.0",
+        "recognizer": "indonesian-food-efficientnetv2s-2.0.0-experimental-assist",
+        "segmenter": "segformer-b0-uec-calibration-assist-1.0.0"
+      },
+      "natural_audit_dataset": "CGMacros photographs; images not copied into report",
+      "runs": 24,
+      "sample_photos": 8,
+      "schema_version": 1,
+      "serving_mode": "mvp_assist",
+      "synthetic": false
+    }
+  },
+  "mvp_controls": {
+    "api_key_and_jwt": true,
+    "production_auth_required": true,
+    "constant_time_api_key_comparison": true,
+    "in_process_rate_limit": true,
+    "aggregate_pii_free_metrics": true,
+    "request_body_limits": true,
+    "security_and_privacy_headers": true,
+    "compose_secret_file": true,
+    "artifact_registry_and_rollback": true
   },
   "deployment": {
-    "combined_onnx_bytes": 380099085,
+    "combined_onnx_bytes": 380253062,
     "combined_onnx_lte_512mb": true,
+    "mvp_food_container_bundle_bytes": 95972445,
+    "mvp_food_container_bundle_lte_512mb": true,
     "native_tests_required": true,
     "native_pytest": {
-      "passed": 42,
-      "failed": 0
+      "command": ".venv\\Scripts\\python.exe -m pytest -q",
+      "duration_seconds": 6.58,
+      "failed": 0,
+      "passed": 73,
+      "recorded_at_utc": "2026-08-09T07:28:36+00:00"
     },
     "docker_compose_runtime_verified": false,
     "docker_limitation": "Docker executable unavailable in the build environment; files audited statically"
   },
   "next_valid_evidence": [
-    "fresh external Indonesian food recognition test (the published In-TFK links are deleted)",
+    "independent smartphone/capture-session Indonesian recognition test; the public In-TFK transport contains only the professional subset",
     "new prospective multisite Indonesian 14-day cohort with HbA1c/FPG labels",
-    "UECFoodPixComplete segmentation benchmark and promotion gate"
+    "a segmentation candidate reaching calibration mIoU >=0.50 without test feedback, followed by the one-time locked UEC official test",
+    "measured portion mass or multi-view/depth food data for identifiable nutrition estimation"
   ]
 }

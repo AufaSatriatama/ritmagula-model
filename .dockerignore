@@ -8,4 +8,10 @@ docs
 tests
 tmp
 reports
+secrets
 .git
+artifacts/food/experiments/*
+!artifacts/food/experiments/segformer_b0.onnx
+artifacts/food/nutrition_seed_*.onnx
+artifacts/experiments
+artifacts/risk_deep

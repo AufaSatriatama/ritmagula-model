@@ -1,0 +1,51 @@
+{
+  "accessed_at_utc": "2026-08-08T15:35:02+00:00",
+  "bytes": 721976398,
+  "citation_url": "https://mm.cs.uec.ac.jp/uecfoodpix/210110okamoto-ka_0.pdf",
+  "commercial_use_allowed": false,
+  "doi": null,
+  "expected_samples": 10000,
+  "extracted_path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\extracted\\uecfoodpixcomplete_hf",
+  "key": "uecfoodpixcomplete_hf",
+  "license": "Non-commercial research only",
+  "license_url": "https://mm.cs.uec.ac.jp/uecfoodpix/#agreement",
+  "notes": "9,000 official training pairs and 1,000 official test pairs; image/mask encoding, dimensions, row count and mask range verified.",
+  "raw_files": [
+    {
+      "bytes": 348359306,
+      "name": "train-00000.parquet",
+      "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\raw\\uecfoodpixcomplete_hf\\train-00000.parquet",
+      "rows": 4500,
+      "sha256": "f8701a08600194454d1e4d0a165933b92bd934dd0158e1a126f4450fc4153f99",
+      "url": "https://huggingface.co/datasets/justinsiow/UECFOODPIXCOMPLETE/resolve/184b0fcae54e865852d36da5a55e2c78c0c953f3/data/train-00000-of-00002-69b61f0b2ca6df1d.parquet?download=true"
+    },
+    {
+      "bytes": 300634404,
+      "name": "train-00001.parquet",
+      "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\raw\\uecfoodpixcomplete_hf\\train-00001.parquet",
+      "rows": 4500,
+      "sha256": "c4bb8457a314ce391da10a3dfdb023026bf5dc77555b1c891b3e29d23e4e742f",
+      "url": "https://huggingface.co/datasets/justinsiow/UECFOODPIXCOMPLETE/resolve/184b0fcae54e865852d36da5a55e2c78c0c953f3/data/train-00001-of-00002-adab390aa0514a12.parquet?download=true"
+    },
+    {
+      "bytes": 72982688,
+      "name": "validation.parquet",
+      "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\raw\\uecfoodpixcomplete_hf\\validation.parquet",
+      "rows": 1000,
+      "sha256": "91a792de54d5705ba61b0e22b34d841a0ea5a3d782273acb4261857d7dcce98a",
+      "url": "https://huggingface.co/datasets/justinsiow/UECFOODPIXCOMPLETE/resolve/184b0fcae54e865852d36da5a55e2c78c0c953f3/data/validation-00000-of-00001-ac773bb7420c5ac2.parquet?download=true"
+    }
+  ],
+  "redistribution_allowed": false,
+  "resolved_url": "https://huggingface.co/datasets/justinsiow/UECFOODPIXCOMPLETE",
+  "sample_count_on_disk": 10000,
+  "schema_version": 2,
+  "sha256": "a6024ea881bca488a1e6dfc45f7595f2da9db5a30df7e851c8a98fac6b51c96e",
+  "sha256_scheme": "sha256(sorted(filename:bytes:file_sha256))",
+  "synthetic": false,
+  "title": "UECFoodPixComplete (commit-pinned transport mirror)",
+  "transport_revision": "184b0fcae54e865852d36da5a55e2c78c0c953f3",
+  "transport_warning": "Community mirror used only as transport; authoritative identity/license/citation are UEC.",
+  "url": "https://mm.cs.uec.ac.jp/uecfoodpix/UECFOODPIXCOMPLETE.tar",
+  "version": "official-2020-10-22+hf-184b0fcae54e"
+}

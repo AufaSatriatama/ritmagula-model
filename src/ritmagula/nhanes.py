@@ -94,7 +94,10 @@ def aggregate_paxhr(frame: pd.DataFrame, header: pd.DataFrame | None = None) -> 
 
 def _diet_totals(day1: pd.DataFrame, day2: pd.DataFrame) -> pd.DataFrame:
     nutrient_map = {
-        "KCAL": "calories_mean",
+        # NHANES total-energy columns are DR1TKCAL/DR2TKCAL. The leading T is
+        # part of the variable name (total kcal), unlike the previous DR1KCAL
+        # typo which silently made calories 100% missing in both cycles.
+        "TKCAL": "calories_mean",
         "TCARB": "carbohydrate_mean",
         "TPROT": "protein_mean",
         "TTFAT": "fat_mean",
@@ -134,7 +137,11 @@ def prepare_cycle(data_root: str | Path, suffix: str) -> tuple[pd.DataFrame, lis
     allowed_seqn = diq_small.loc[~excluded, "SEQN"]
     cohort = cohort[cohort["SEQN"].isin(allowed_seqn)]
 
-    bmx = frames["BMX"][[column for column in ["SEQN", "BMXBMI"] if column in frames["BMX"]]]
+    bmx = frames["BMX"][[
+        column
+        for column in ["SEQN", "BMXBMI", "BMXWAIST", "BMXHT"]
+        if column in frames["BMX"]
+    ]]
     ghb = frames["GHB"][[column for column in ["SEQN", "LBXGH"] if column in frames["GHB"]]]
     glu = frames["GLU"][[column for column in ["SEQN", "LBXGLU"] if column in frames["GLU"]]]
     bpq = frames["BPQ"][[column for column in ["SEQN", "BPQ020"] if column in frames["BPQ"]]]
@@ -157,12 +164,19 @@ def prepare_cycle(data_root: str | Path, suffix: str) -> tuple[pd.DataFrame, lis
     cohort["age_years"] = cohort["RIDAGEYR"]
     cohort["sex_male"] = cohort["RIAGENDR"].eq(1).astype(float)
     cohort["bmi"] = cohort["BMXBMI"]
+    cohort["waist_circumference_cm"] = cohort.get(
+        "BMXWAIST", pd.Series(index=cohort.index, dtype=float)
+    )
+    cohort["waist_to_height_ratio"] = cohort["waist_circumference_cm"] / cohort.get(
+        "BMXHT", pd.Series(index=cohort.index, dtype=float)
+    )
     cohort["family_history_diabetes"] = np.nan
     cohort["hypertension"] = cohort.get("BPQ020", pd.Series(index=cohort.index, dtype=float)).eq(1).astype(float)
     cohort["steps_mean"] = np.nan
     cohort["late_meal_ratio"] = np.nan
     cohort["family_history_missing"] = 1.0
     cohort["hypertension_missing"] = cohort.get("BPQ020", pd.Series(index=cohort.index, dtype=float)).isna().astype(float)
+    cohort["waist_circumference_missing"] = cohort["waist_circumference_cm"].isna().astype(float)
     cohort["survey_weight"] = cohort["WTMEC2YR"].astype(float)
     cohort["fpg_label"] = np.select(
         [cohort["LBXGLU"] < 100, cohort["LBXGLU"] < 126],

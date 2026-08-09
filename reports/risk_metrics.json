@@ -1,79 +1,70 @@
 {
-  "calibration_selection": [
-    {
-      "auroc_dysglycemia": 0.7008052648436374,
-      "log_loss": 0.6481346056911211,
-      "name": "iteration_1_data_qa_baseline"
-    },
-    {
-      "auroc_dysglycemia": 0.695537089538877,
-      "log_loss": 0.6642932286453718,
-      "name": "iteration_2_regularized"
-    }
-  ],
-  "chosen_iteration": "iteration_1_data_qa_baseline",
+  "calibration_operating_point": {
+    "sensitivity": 0.856615478187861,
+    "specificity": 0.4853800330990563
+  },
   "release_gates": {
-    "auroc_dysglycemia_gte_0_75": false,
+    "auroc_dysglycemia_gte_0_75": true,
     "calibration_slope_0_8_to_1_2": true,
     "conformal_coverage_gte_0_90": true,
     "ece_lte_0_05": true,
-    "sensitivity_gte_0_85": false,
+    "sensitivity_gte_0_85": true,
     "specificity_gte_0_40": true,
     "subgroup_gap_lte_0_10_if_assessable": true
   },
   "temporal_external_test": {
     "auroc_bootstrap_95": {
-      "lower_95": 0.696797218202511,
+      "lower_95": 0.7250992115206913,
       "replicates_valid": 1000,
-      "upper_95": 0.7487099146288002
+      "upper_95": 0.775031030268755
     },
-    "auroc_dysglycemia": 0.7222062107472143,
-    "brier_dysglycemia": 0.1725971492549419,
-    "calibration_slope": 0.8380688731793281,
+    "auroc_dysglycemia": 0.7507405645551527,
+    "brier_dysglycemia": 0.12912355648285184,
+    "calibration_slope": 1.1295901956063983,
     "class_counts": {
       "0": 2294,
       "1": 587,
       "2": 59
     },
-    "conformal_coverage": 0.9425679402532593,
+    "conformal_coverage": 0.9520758308766795,
     "confusion_matrix": [
       [
-        1892,
-        392,
-        10
+        2258,
+        36,
+        0
       ],
       [
-        349,
-        232,
-        6
+        536,
+        49,
+        2
       ],
       [
-        26,
-        28,
-        5
+        54,
+        5,
+        0
       ]
     ],
-    "ece_multiclass": 0.04084012128798292,
-    "mean_prediction_set_size": 1.596012674732095,
+    "ece_multiclass": 0.02755827818361468,
+    "mean_prediction_set_size": 1.4885013161858456,
     "n": 2940,
-    "sensitivity": 0.8419358423729563,
+    "sensitivity": 0.8805548838316194,
     "sex_subgroup": {
       "gate_assessable": true,
       "groups": {
         "1": {
           "assessed": true,
           "events": 310,
-          "sensitivity": 0.8508300214244553
+          "sensitivity": 0.9061440836743895
         },
         "2": {
           "assessed": true,
           "events": 336,
-          "sensitivity": 0.8339377868148391
+          "sensitivity": 0.8575438964380452
         }
       },
-      "max_sensitivity_gap": 0.016892234609616197
+      "max_sensitivity_gap": 0.048600187236344294
     },
-    "specificity": 0.4503398578844633
+    "specificity": 0.4517005149434434
   },
   "temporal_test_locked": false
 }

@@ -1,0 +1,16 @@
+{
+  "iteration_name": "iteration_2_intfk_optimizer_fix",
+  "calibration_macro_f1": 0.9633689839572191,
+  "calibration_temperature": 0.25,
+  "configuration": {
+    "epochs": 3,
+    "seeds": [
+      17
+    ],
+    "image_size": 256,
+    "max_development_per_class": null,
+    "unfreeze_epoch_zero_based": 2,
+    "batch_size": 16
+  },
+  "test_locked": true
+}

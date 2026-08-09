@@ -1,0 +1,237 @@
+{
+  "calibration": {
+    "conformal_quantile_90": 0.8060927015364878,
+    "operating_point": {
+      "sensitivity": 0.8514890303493193,
+      "specificity": 0.412443705099808,
+      "threshold": 0.4286144730294852
+    },
+    "temperature": 0.8564444608926295
+  },
+  "clinical_use_allowed": false,
+  "commercial_use_allowed": false,
+  "dataset_manifests": [
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_demo.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_bmx.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_ghb.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_glu.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_diq.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_bpq.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_dr1tot.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_dr2tot.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_paxhd.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_paxhr.json"
+  ],
+  "deployment": {
+    "max_abs_parity_drift": 1.4901161193847656e-07,
+    "runtime": "onnxruntime-cpu"
+  },
+  "features": {
+    "activity": [
+      "activity_hour_00",
+      "activity_hour_01",
+      "activity_hour_02",
+      "activity_hour_03",
+      "activity_hour_04",
+      "activity_hour_05",
+      "activity_hour_06",
+      "activity_hour_07",
+      "activity_hour_08",
+      "activity_hour_09",
+      "activity_hour_10",
+      "activity_hour_11",
+      "activity_hour_12",
+      "activity_hour_13",
+      "activity_hour_14",
+      "activity_hour_15",
+      "activity_hour_16",
+      "activity_hour_17",
+      "activity_hour_18",
+      "activity_hour_19",
+      "activity_hour_20",
+      "activity_hour_21",
+      "activity_hour_22",
+      "activity_hour_23"
+    ],
+    "nutrition": [
+      "calories_mean",
+      "carbohydrate_mean",
+      "protein_mean",
+      "fat_mean",
+      "sugar_mean",
+      "fiber_mean",
+      "late_meal_ratio",
+      "confirmed_meal_days"
+    ],
+    "static": [
+      "age_years",
+      "sex_male",
+      "bmi",
+      "family_history_diabetes",
+      "hypertension"
+    ]
+  },
+  "files": {
+    "ensemble": [
+      {
+        "bytes": 126033,
+        "path": "gated_fusion_seed_17.onnx",
+        "sha256": "3a2dc3737a1b84f7485617b96fe0ee2a4a1441abd67756f984dab61bfec27364"
+      },
+      {
+        "bytes": 126033,
+        "path": "gated_fusion_seed_43.onnx",
+        "sha256": "957f817b02cdc87088bacd8cccc941cf04add237bc1d4b16f58542ce59d98adf"
+      },
+      {
+        "bytes": 126033,
+        "path": "gated_fusion_seed_89.onnx",
+        "sha256": "6118f56dd27c14b0a05a152bf87da7920083a9886b51d7337bcfad6e9d0027fb"
+      }
+    ]
+  },
+  "model_versions": {
+    "calibration": "temperature-conformal-2.1.0",
+    "risk": "nhanes-gated-ordinal-fusion-2.1.0"
+  },
+  "promoted_for_research_api": false,
+  "release_gates": {
+    "auroc_dysglycemia_gte_0_75": false,
+    "auroc_improvement_gte_0_01": true,
+    "brier_not_worse_by_0_01": false,
+    "calibration_slope_0_8_to_1_2": false,
+    "conformal_coverage_gte_0_90": false,
+    "ece_lte_0_05": false,
+    "sensitivity_gte_0_85": true,
+    "specificity_gte_0_40": false,
+    "subgroup_gap_lte_0_10_if_assessable": true
+  },
+  "scalers": {
+    "activity": {
+      "center": [
+        159.37225000000004,
+        83.98012500000002,
+        56.008875,
+        50.12049999999999,
+        54.18574999999999,
+        76.76575,
+        193.952375,
+        437.7955000000001,
+        570.458875,
+        633.7679999999999,
+        678.6428749999999,
+        711.3675000000001,
+        760.242,
+        762.1786875,
+        754.2607499999999,
+        753.4781875000001,
+        755.4796249999999,
+        798.0779464285715,
+        788.2430000000002,
+        743.8345625000001,
+        674.0071250000001,
+        584.7918125000001,
+        459.3037857142857,
+        291.26138392857143
+      ],
+      "scale": [
+        235.55752713865428,
+        197.9915063161427,
+        162.19557593347602,
+        147.38491942490253,
+        163.56293929011716,
+        231.07314926062617,
+        308.1592653429849,
+        352.675018730087,
+        361.9105865712647,
+        349.38225046433246,
+        341.5785677861901,
+        319.4399843667986,
+        319.1084001586411,
+        305.90158155997136,
+        309.769809106024,
+        297.20250157113475,
+        288.035792584472,
+        306.71263605712045,
+        304.137531904324,
+        305.46034938546546,
+        297.5836545852913,
+        294.7122664689585,
+        293.698794355728,
+        274.86063311235927
+      ]
+    },
+    "nutrition": {
+      "center": [
+        0.0,
+        260.475,
+        80.45500000000001,
+        74.61000000000001,
+        108.21999999999996,
+        15.8,
+        0.0,
+        2.0
+      ],
+      "scale": [
+        1.0,
+        108.09794980713576,
+        35.83636070734127,
+        39.2808444325786,
+        66.72336189591356,
+        9.725285102677754,
+        1.0,
+        1.0
+      ]
+    },
+    "static": {
+      "center": [
+        39.0,
+        0.0,
+        27.4,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        11.75642773735433,
+        0.4999855698944678,
+        6.767637244448932,
+        1.0,
+        0.412201968077819
+      ]
+    }
+  },
+  "schema_version": 2,
+  "selected_model": "gated_ordinal_fusion_experimental",
+  "split": {
+    "calibration_fraction": 0.25,
+    "development_cycle": "NHANES 2011-2012",
+    "temporal_external_test": "NHANES 2013-2014",
+    "test_unlocked": true
+  },
+  "synthetic": false,
+  "training": {
+    "calibration_only_selection": true,
+    "log": [
+      {
+        "best_epoch": 10,
+        "calibration_log_loss": 0.9477630274307268,
+        "seed": 17
+      },
+      {
+        "best_epoch": 14,
+        "calibration_log_loss": 0.9355755296426824,
+        "seed": 43
+      },
+      {
+        "best_epoch": 9,
+        "calibration_log_loss": 0.9745513477053629,
+        "seed": 89
+      }
+    ],
+    "seeds": [
+      17,
+      43,
+      89
+    ]
+  }
+}

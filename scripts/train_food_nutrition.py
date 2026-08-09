@@ -152,27 +152,80 @@ class MealDataset:
         return tensor, torch.tensor(sample.targets, dtype=torch.float32)
 
 
-def encode_all(model, samples: list[MealSample]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+FEATURE_CACHE_VERSION = "nutriconsistnet-v2-softplus-residual-1"
+
+
+def feature_signature(samples: list[MealSample], manifest_sha: str) -> str:
+    digest = hashlib.sha256()
+    digest.update(FEATURE_CACHE_VERSION.encode())
+    digest.update(CHECKPOINT_SHA256.encode())
+    digest.update(manifest_sha.encode())
+    for sample in samples:
+        digest.update(str(sample.image_path).encode("utf-8"))
+        digest.update(str(sample.participant_id).encode())
+        digest.update(np.asarray(sample.targets, dtype=np.float32).tobytes())
+    return digest.hexdigest()
+
+
+def encode_all(
+    model,
+    samples: list[MealSample],
+    *,
+    cache_path: Path,
+    signature: str,
+    workers: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     import torch
     from torch.utils.data import DataLoader
 
-    loader = DataLoader(MealDataset(samples), batch_size=16, shuffle=False, num_workers=0)
-    latent, mass, targets = [], [], []
+    if cache_path.is_file():
+        with np.load(cache_path, allow_pickle=False) as cached:
+            cached_signature = str(cached["signature"].item())
+            if cached_signature == signature:
+                arrays = tuple(cached[name] for name in ["latent", "mass", "pretrained", "targets"])
+                if all(len(value) == len(samples) for value in arrays):
+                    print(f"loaded verified feature cache: {cache_path}", flush=True)
+                    return arrays
+        print("feature cache fingerprint mismatch; rebuilding", flush=True)
+
+    loader = DataLoader(
+        MealDataset(samples),
+        batch_size=32,
+        shuffle=False,
+        num_workers=workers,
+        persistent_workers=workers > 0,
+    )
+    latent, mass, pretrained, targets = [], [], [], []
     model.eval()
     with torch.inference_mode():
-        for images, batch_targets in loader:
+        for batch_index, (images, batch_targets) in enumerate(loader, start=1):
             batch_latent, batch_mass = model.encode(images)
             latent.append(batch_latent.numpy())
             mass.append(batch_mass.numpy())
+            pretrained.append(model.pretrained_nutrients(batch_latent, batch_mass).numpy())
             targets.append(batch_targets.numpy())
-    return np.concatenate(latent), np.concatenate(mass), np.concatenate(targets)
+            if batch_index % 10 == 0:
+                print(f"encoded {min(batch_index * 32, len(samples))}/{len(samples)} images", flush=True)
+    arrays = tuple(np.concatenate(value) for value in [latent, mass, pretrained, targets])
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        cache_path,
+        signature=np.asarray(signature),
+        latent=arrays[0],
+        mass=arrays[1],
+        pretrained=arrays[2],
+        targets=arrays[3],
+    )
+    print(f"wrote feature cache: {cache_path}", flush=True)
+    return arrays
 
 
-def assemble_output(head, latent, mass, mass_log_variance):
+def assemble_output(head, latent, mass, pretrained, mass_log_variance):
     import torch
 
     prediction = head(latent)
-    means = torch.cat([torch.log1p(mass), prediction[:, :4]], dim=1)
+    nutrient_means = torch.log1p(pretrained) + prediction[:, :4]
+    means = torch.cat([torch.log1p(mass), nutrient_means], dim=1)
     log_variances = torch.cat([
         mass_log_variance.expand(len(latent), 1),
         torch.clamp(prediction[:, 4:], -8, 6),
@@ -180,7 +233,14 @@ def assemble_output(head, latent, mass, mass_log_variance):
     return torch.cat([means, log_variances], dim=1)
 
 
-def train_head(latent: np.ndarray, mass: np.ndarray, targets: np.ndarray, split: list[str], seed: int):
+def train_head(
+    latent: np.ndarray,
+    mass: np.ndarray,
+    pretrained: np.ndarray,
+    targets: np.ndarray,
+    split: list[str],
+    seed: int,
+):
     import torch
     from torch.utils.data import DataLoader, TensorDataset
 
@@ -189,22 +249,35 @@ def train_head(latent: np.ndarray, mass: np.ndarray, targets: np.ndarray, split:
     calibration = np.asarray([value == "calibration" for value in split])
     x = torch.from_numpy(latent).float()
     m = torch.from_numpy(mass).float()
+    p = torch.from_numpy(pretrained).float()
     y = torch.from_numpy(targets).float()
     head = torch.nn.Linear(512, 8)
     with torch.no_grad():
-        head.bias[:4] = torch.log1p(y[development].mean(dim=0))
-        head.bias[4:] = -1.0
-    optimizer = torch.optim.AdamW(head.parameters(), lr=2e-3, weight_decay=1e-3)
-    loader = DataLoader(TensorDataset(x[development], m[development], y[development]), batch_size=64, shuffle=True)
+        head.weight.zero_()
+        # Robust global domain correction is a safer initialization than
+        # replacing the pretrained prediction with the CGMacros mean.
+        ratio = torch.median(
+            torch.log1p(y[development]) - torch.log1p(p[development]),
+            dim=0,
+        ).values
+        head.bias[:4] = ratio
+        initial_residual = torch.log1p(y[development]) - torch.log1p(p[development]) - ratio
+        head.bias[4:] = torch.log(torch.var(initial_residual, dim=0).clamp(min=1e-3))
+    optimizer = torch.optim.AdamW(head.parameters(), lr=5e-4, weight_decay=2e-2)
+    loader = DataLoader(
+        TensorDataset(x[development], m[development], p[development], y[development]),
+        batch_size=64,
+        shuffle=True,
+    )
     mass_log_variance = torch.tensor([CGMacrosNutritionRegressor.MASS_LOG_VARIANCE])
     best_state = None
     best_score = math.inf
     patience = 0
     for epoch in range(250):
         head.train()
-        for bx, bm, by in loader:
+        for bx, bm, bp, by in loader:
             optimizer.zero_grad(set_to_none=True)
-            output = assemble_output(head, bx, bm, mass_log_variance)
+            output = assemble_output(head, bx, bm, bp, mass_log_variance)
             loss, _ = cgmacros_nutrition_loss(output, by)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(head.parameters(), 5.0)
@@ -213,7 +286,9 @@ def train_head(latent: np.ndarray, mass: np.ndarray, targets: np.ndarray, split:
             continue
         head.eval()
         with torch.inference_mode():
-            output = assemble_output(head, x[calibration], m[calibration], mass_log_variance)
+            output = assemble_output(
+                head, x[calibration], m[calibration], p[calibration], mass_log_variance
+            )
             predicted = torch.expm1(output[:, 1:5]).clamp(min=0)
             normalized_mae = torch.mean(torch.abs(predicted - y[calibration]) / (y[calibration].mean(dim=0) + 1)).item()
         if normalized_mae < best_score - 1e-4:
@@ -240,17 +315,20 @@ def ensemble_summary(outputs: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]
     return np.mean(natural, axis=0), np.mean(aleatoric, axis=0) + np.var(natural, axis=0)
 
 
-def head_outputs(heads, latent: np.ndarray, mass: np.ndarray) -> list[np.ndarray]:
+def head_outputs(
+    heads, latent: np.ndarray, mass: np.ndarray, pretrained: np.ndarray
+) -> list[np.ndarray]:
     import torch
 
     x = torch.from_numpy(latent).float()
     m = torch.from_numpy(mass).float()
+    p = torch.from_numpy(pretrained).float()
     mass_log_variance = torch.tensor([CGMacrosNutritionRegressor.MASS_LOG_VARIANCE])
     outputs = []
     for head in heads:
         head.eval()
         with torch.inference_mode():
-            outputs.append(assemble_output(head, x, m, mass_log_variance).numpy())
+            outputs.append(assemble_output(head, x, m, p, mass_log_variance).numpy())
     return outputs
 
 
@@ -285,6 +363,12 @@ def main() -> None:
     parser.add_argument("--data-root", type=Path, default=PROJECT / "data")
     parser.add_argument("--artifact-dir", type=Path, default=PROJECT / "artifacts" / "food")
     parser.add_argument("--seeds", type=int, default=3, choices=[1, 3])
+    parser.add_argument(
+        "--feature-cache",
+        type=Path,
+        default=PROJECT / "data" / "processed" / "cgmacros_nutriconsistnet_features.npz",
+    )
+    parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--unlock-test", action="store_true", help="required to evaluate the frozen 9-participant test")
     args = parser.parse_args()
 
@@ -315,9 +399,19 @@ def main() -> None:
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     base_model = CGMacrosNutritionRegressor()
     compatibility = base_model.load_nutrition5k_checkpoint(checkpoint)
-    latent, mass, targets = encode_all(base_model, samples)
-    heads = [train_head(latent, mass, targets, split, seed) for seed in SEEDS[: args.seeds]]
-    all_outputs = head_outputs(heads, latent, mass)
+    signature = feature_signature(samples, str(cg_manifest["sha256"]))
+    latent, mass, pretrained, targets = encode_all(
+        base_model,
+        samples,
+        cache_path=args.feature_cache,
+        signature=signature,
+        workers=args.workers,
+    )
+    heads = [
+        train_head(latent, mass, pretrained, targets, split, seed)
+        for seed in SEEDS[: args.seeds]
+    ]
+    all_outputs = head_outputs(heads, latent, mass, pretrained)
     ensemble_mean, ensemble_variance = ensemble_summary(all_outputs)
 
     calibration = np.asarray([value == "calibration" for value in split])
@@ -395,7 +489,7 @@ def main() -> None:
     promoted = all(gates.values())
     manifest["dataset_manifests"] = list(dict.fromkeys(manifest["dataset_manifests"] + [str(cg_manifest_path.resolve()), str(checkpoint_manifest_path.resolve())]))
     manifest["files"]["nutrition_ensemble"] = descriptors
-    manifest["model_versions"]["nutrition"] = "nutrition5k-cgmacros-heteroscedastic-2.0.0"
+    manifest["model_versions"]["nutrition"] = "nutrition5k-cgmacros-residual-2.1.0"
     manifest["calibration"]["nutrition_interval_scale"] = interval_scale.tolist()
     manifest["promotion"]["nutrition"] = promoted
     manifest.setdefault("evaluation", {})["nutrition"] = {
@@ -415,6 +509,8 @@ def main() -> None:
         "seeds": SEEDS[: args.seeds],
         "initialization": compatibility,
         "mass_branch": "frozen Nutrition5k; no CGMacros pseudo-label",
+        "nutrient_branch": "frozen Nutrition5k mass-density prediction plus CGMacros log-residual",
+        "feature_cache_signature": signature,
         "cgmacros_targets": names,
         "non_generative_augmentation_only": True,
     }

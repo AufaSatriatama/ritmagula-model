@@ -14,15 +14,15 @@
   "latency_ms_onnx_cpu_4_threads": {
     "component": "experimental_recognizer_only",
     "runs": 30,
-    "median": 38.426250001066364,
-    "p95": 39.579094990040176,
+    "median": 35.250199999836695,
+    "p95": 38.05579000002126,
     "target_p95_lte_3000": true
   },
   "full_food_pipeline_latency_assessable": false,
   "full_food_pipeline_latency_reason": "segmenter/recognizer/nutrition combination is not promoted",
   "memory_rss_bytes": {
-    "before": 806465536,
-    "after": 806465536,
+    "before": 820420608,
+    "after": 820420608,
     "drift": 0
   },
   "artifact_onnx_bytes": 375140919,

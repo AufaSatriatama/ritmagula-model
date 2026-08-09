@@ -17,11 +17,44 @@
     "selection_rule": "calibration macro-F1 only; held-out test not used for checkpoint selection",
     "configuration": {
       "epochs_requested": 3,
-      "seeds_trained": [17],
+      "seeds_trained": [
+        17
+      ],
       "image_size": 224,
       "max_development_per_class": 200,
       "unfreeze_epoch_zero_based": 2,
       "batch_size": 16,
+      "non_generative_augmentation_only": true
+    }
+  },
+  {
+    "name": "iteration_2_intfk_optimizer_fix",
+    "metrics": {
+      "n_test": 237,
+      "macro_f1": 1.0,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0,
+      "ece": 0.022555501521532417,
+      "calibration_temperature": 0.25
+    },
+    "gates": {
+      "macro_f1_gte_0_75": true,
+      "top3_accuracy_gte_0_90": true,
+      "ece_lte_0_08": true,
+      "independent_capture_or_domain_shift_test": false
+    },
+    "selection_rule": "calibration macro-F1 only; held-out test not used for checkpoint selection",
+    "configuration": {
+      "epochs_requested": 3,
+      "seeds_trained": [
+        17
+      ],
+      "image_size": 256,
+      "max_development_per_class": null,
+      "unfreeze_epoch_zero_based": 2,
+      "batch_size": 16,
+      "workers": 2,
+      "class_weighting": "inverse-sqrt development class frequency",
       "non_generative_augmentation_only": true
     }
   }

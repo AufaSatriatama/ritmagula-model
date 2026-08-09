@@ -1,0 +1,239 @@
+{
+  "calibration": {
+    "calibration_n": 702,
+    "conformal_quantile_90": 0.7571411504955736,
+    "temperature": 1.6959980330615978
+  },
+  "calibration_operating_point": {
+    "sensitivity": 0.8532661426012764,
+    "specificity": 0.4264910232637107
+  },
+  "chosen_iteration": "iteration_1_data_qa_baseline",
+  "class_names": [
+    "normal",
+    "prediabetes",
+    "diabetes_range"
+  ],
+  "clinical_use_allowed": false,
+  "commercial_use_allowed": false,
+  "dataset_manifests": [
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_demo.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_bmx.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_ghb.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_glu.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_diq.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_bpq.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_dr1tot.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_dr2tot.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_paxhd.json",
+    "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\data\\manifests\\nhanes_g_paxhr.json"
+  ],
+  "deployment": {
+    "onnx_pytorch_or_lightgbm_max_abs_drift": 2.5302915362956924e-07,
+    "quantization": "not_applied_tree_ensemble_already_below_size_gate",
+    "runtime": "onnxruntime-cpu"
+  },
+  "explanation": {
+    "descriptions": {
+      "activity_mean": "aktivitas per jam rata-rata",
+      "age_years": "usia",
+      "bmi": "indeks massa tubuh",
+      "calories_mean": "asupan energi harian terkonfirmasi",
+      "carbohydrate_mean": "asupan karbohidrat harian terkonfirmasi"
+    },
+    "linearized_effect": {
+      "activity_cv": -0.03465079365079365,
+      "activity_hour_00": 0.024873015873015873,
+      "activity_hour_01": 0.030238095238095238,
+      "activity_hour_02": 0.025777777777777778,
+      "activity_hour_03": 0.0366031746031746,
+      "activity_hour_04": 0.027904761904761904,
+      "activity_hour_05": 0.02784126984126984,
+      "activity_hour_06": 0.027492063492063495,
+      "activity_hour_07": 0.03238095238095238,
+      "activity_hour_08": 0.024222222222222225,
+      "activity_hour_09": 0.02288888888888889,
+      "activity_hour_10": 0.02434920634920635,
+      "activity_hour_11": 0.02542857142857143,
+      "activity_hour_12": -0.029238095238095237,
+      "activity_hour_13": -0.027126984126984124,
+      "activity_hour_14": -0.025111111111111112,
+      "activity_hour_15": -0.018174603174603177,
+      "activity_hour_16": -0.0243968253968254,
+      "activity_hour_17": -0.027015873015873017,
+      "activity_hour_18": -0.015365079365079366,
+      "activity_hour_19": -0.024047619047619047,
+      "activity_hour_20": 0.027666666666666666,
+      "activity_hour_21": -0.032650793650793646,
+      "activity_hour_22": -0.027301587301587302,
+      "activity_hour_23": 0.02092063492063492,
+      "activity_mean": 0.018555555555555558,
+      "activity_missing_fraction": 0.0,
+      "age_years": 0.04219047619047619,
+      "bmi": 0.04658730158730159,
+      "calories_mean": -0.029523809523809525,
+      "carbohydrate_mean": 0.030079365079365077,
+      "confirmed_meal_days": 0.0,
+      "family_history_diabetes": 0.0,
+      "family_history_missing": 0.0,
+      "fat_mean": -0.03212698412698412,
+      "fiber_mean": -0.04234920634920635,
+      "hypertension": 0.004333333333333333,
+      "hypertension_missing": 0.0,
+      "late_meal_ratio": 0.0,
+      "nutrition_missing": -0.0,
+      "protein_mean": -0.035793650793650794,
+      "sex_male": 0.003619047619047619,
+      "steps_mean": 0.0,
+      "sugar_mean": 0.04780952380952381,
+      "valid_activity_days": -0.003365079365079365
+    },
+    "method": "LightGBM gain importance signed by development association; offline report uses SHAP when installed",
+    "reference": {
+      "activity_cv": 0.6345183532124561,
+      "activity_hour_00": 159.37225000000004,
+      "activity_hour_01": 83.98012500000002,
+      "activity_hour_02": 56.008875,
+      "activity_hour_03": 50.12049999999999,
+      "activity_hour_04": 54.18574999999999,
+      "activity_hour_05": 76.76575,
+      "activity_hour_06": 193.952375,
+      "activity_hour_07": 437.7955000000001,
+      "activity_hour_08": 570.458875,
+      "activity_hour_09": 633.7679999999999,
+      "activity_hour_10": 678.6428749999999,
+      "activity_hour_11": 711.3675000000001,
+      "activity_hour_12": 760.242,
+      "activity_hour_13": 762.1786875,
+      "activity_hour_14": 754.2607499999999,
+      "activity_hour_15": 753.4781875000001,
+      "activity_hour_16": 755.4796249999999,
+      "activity_hour_17": 798.0779464285715,
+      "activity_hour_18": 788.2430000000002,
+      "activity_hour_19": 743.8345625000001,
+      "activity_hour_20": 674.0071250000001,
+      "activity_hour_21": 584.7918125000001,
+      "activity_hour_22": 459.3037857142857,
+      "activity_hour_23": 291.26138392857143,
+      "activity_mean": 530.6578601190477,
+      "activity_missing_fraction": 0.0,
+      "age_years": 39.0,
+      "bmi": 27.4,
+      "calories_mean": 2086.5,
+      "carbohydrate_mean": 260.475,
+      "confirmed_meal_days": 2.0,
+      "family_history_diabetes": 0.0,
+      "family_history_missing": 1.0,
+      "fat_mean": 74.61000000000001,
+      "fiber_mean": 15.8,
+      "hypertension": 0.0,
+      "hypertension_missing": 0.0,
+      "late_meal_ratio": 0.0,
+      "nutrition_missing": 0.0,
+      "protein_mean": 80.45500000000001,
+      "sex_male": 0.0,
+      "steps_mean": 0.0,
+      "sugar_mean": 108.21999999999996,
+      "valid_activity_days": 8.0
+    }
+  },
+  "feature_names": [
+    "age_years",
+    "sex_male",
+    "bmi",
+    "family_history_diabetes",
+    "hypertension",
+    "activity_hour_00",
+    "activity_hour_01",
+    "activity_hour_02",
+    "activity_hour_03",
+    "activity_hour_04",
+    "activity_hour_05",
+    "activity_hour_06",
+    "activity_hour_07",
+    "activity_hour_08",
+    "activity_hour_09",
+    "activity_hour_10",
+    "activity_hour_11",
+    "activity_hour_12",
+    "activity_hour_13",
+    "activity_hour_14",
+    "activity_hour_15",
+    "activity_hour_16",
+    "activity_hour_17",
+    "activity_hour_18",
+    "activity_hour_19",
+    "activity_hour_20",
+    "activity_hour_21",
+    "activity_hour_22",
+    "activity_hour_23",
+    "activity_mean",
+    "activity_cv",
+    "steps_mean",
+    "calories_mean",
+    "carbohydrate_mean",
+    "protein_mean",
+    "fat_mean",
+    "sugar_mean",
+    "fiber_mean",
+    "late_meal_ratio",
+    "valid_activity_days",
+    "confirmed_meal_days",
+    "activity_missing_fraction",
+    "nutrition_missing",
+    "family_history_missing",
+    "hypertension_missing"
+  ],
+  "files": {
+    "ensemble": [
+      {
+        "bytes": 1652722,
+        "path": "lightgbm_seed_17.onnx",
+        "sha256": "17c5281dd8b175bb1e7860312b9cabddf19bba35792d35ba6c8208d18d04ace8"
+      },
+      {
+        "bytes": 1652722,
+        "path": "lightgbm_seed_43.onnx",
+        "sha256": "b5eac0123397c01a47a95d7ea6778dfd5a25909461c442f814226f2f8fc561f4"
+      },
+      {
+        "bytes": 1652722,
+        "path": "lightgbm_seed_89.onnx",
+        "sha256": "c704f07a8684ea62ffd85910418def8c6f8b652bdcc1a1d2db35d674ed0515c2"
+      }
+    ]
+  },
+  "iteration_log": [
+    {
+      "auroc_dysglycemia": 0.7077278798535891,
+      "log_loss": 0.6406903974910293,
+      "name": "iteration_1_data_qa_baseline"
+    },
+    {
+      "auroc_dysglycemia": 0.6923328537026822,
+      "log_loss": 0.6660273784654358,
+      "name": "iteration_2_regularized"
+    }
+  ],
+  "model_versions": {
+    "calibration": "temperature-conformal-2.0.0",
+    "risk": "nhanes-lightgbm-ensemble-2.0.0"
+  },
+  "promoted_for_research_api": false,
+  "release_gates": {
+    "temporal_external_test": false
+  },
+  "schema_version": 2,
+  "selected_model": "survey_weighted_lightgbm",
+  "split": {
+    "calibration_fraction": 0.25,
+    "development_cycle": "NHANES 2011-2012",
+    "temporal_external_test": "NHANES 2013-2014",
+    "test_unlocked": false
+  },
+  "synthetic": false,
+  "thresholds": {
+    "elevated": 0.16936035405382216,
+    "high": 0.2605543908520341
+  }
+}

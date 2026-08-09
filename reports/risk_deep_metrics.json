@@ -1,0 +1,93 @@
+{
+  "baseline_comparison": {
+    "baseline_auroc": 0.7222062107472143,
+    "baseline_brier": 0.1725971492549419,
+    "deep_auroc": 0.7407644825408366,
+    "deep_brier": 0.27749764412455286,
+    "delta_auroc": 0.01855827179362235
+  },
+  "calibration_log_loss": 0.9166368693035443,
+  "release_gates": {
+    "auroc_dysglycemia_gte_0_75": false,
+    "auroc_improvement_gte_0_01": true,
+    "brier_not_worse_by_0_01": false,
+    "calibration_slope_0_8_to_1_2": false,
+    "conformal_coverage_gte_0_90": false,
+    "ece_lte_0_05": false,
+    "sensitivity_gte_0_85": true,
+    "specificity_gte_0_40": false,
+    "subgroup_gap_lte_0_10_if_assessable": true
+  },
+  "temporal_external_test": {
+    "auroc_bootstrap_95": {
+      "lower_95": 0.714979793194632,
+      "replicates_valid": 1000,
+      "upper_95": 0.7651244362947895
+    },
+    "auroc_dysglycemia": 0.7407644825408366,
+    "brier_dysglycemia": 0.27749764412455286,
+    "calibration_slope": 0.7265334653470448,
+    "class_counts": {
+      "0": 2294,
+      "1": 587,
+      "2": 59
+    },
+    "conformal_coverage": 0.8926351916183065,
+    "confusion_matrix": [
+      [
+        1582,
+        332,
+        380
+      ],
+      [
+        205,
+        149,
+        233
+      ],
+      [
+        13,
+        13,
+        33
+      ]
+    ],
+    "ece_multiclass": 0.07002637455399974,
+    "mean_prediction_set_size": 2.1932249505757375,
+    "n": 2940,
+    "sensitivity": 0.9061326792657031,
+    "sex_subgroup": {
+      "gate_assessable": true,
+      "groups": {
+        "1": {
+          "assessed": true,
+          "events": 310,
+          "sensitivity": 0.9334199623973424
+        },
+        "2": {
+          "assessed": true,
+          "events": 336,
+          "sensitivity": 0.8815946971480464
+        }
+      },
+      "max_sensitivity_gap": 0.05182526524929598
+    },
+    "specificity": 0.3965319315435908
+  },
+  "temporal_test_locked": false,
+  "training": [
+    {
+      "best_epoch": 10,
+      "calibration_log_loss": 0.9477630274307268,
+      "seed": 17
+    },
+    {
+      "best_epoch": 14,
+      "calibration_log_loss": 0.9355755296426824,
+      "seed": 43
+    },
+    {
+      "best_epoch": 9,
+      "calibration_log_loss": 0.9745513477053629,
+      "seed": 89
+    }
+  ]
+}

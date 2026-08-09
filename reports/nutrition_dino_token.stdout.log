@@ -1,0 +1,100 @@
+DINO token encoded 160/1594
+DINO token encoded 320/1594
+DINO token encoded 480/1594
+DINO token encoded 640/1594
+DINO token encoded 800/1594
+DINO token encoded 960/1594
+DINO token encoded 1120/1594
+DINO token encoded 1280/1594
+DINO token encoded 1440/1594
+DINO token encoded 1594/1594
+seed=17 epoch=1/60 loss=0.8522 calorie_mae=217.717 blend=0.0
+seed=17 epoch=2/60 loss=0.5130 calorie_mae=227.590 blend=0.25
+seed=17 epoch=3/60 loss=0.3304 calorie_mae=221.308 blend=0.5
+seed=17 epoch=4/60 loss=0.2006 calorie_mae=208.171 blend=0.5
+seed=17 epoch=5/60 loss=0.0904 calorie_mae=210.692 blend=0.5
+seed=17 epoch=6/60 loss=0.0052 calorie_mae=207.671 blend=0.75
+seed=17 epoch=7/60 loss=-0.1128 calorie_mae=215.066 blend=0.25
+seed=17 epoch=8/60 loss=-0.2040 calorie_mae=211.173 blend=0.5
+seed=17 epoch=9/60 loss=-0.2764 calorie_mae=212.512 blend=0.75
+seed=17 epoch=10/60 loss=-0.3543 calorie_mae=212.880 blend=0.75
+seed=17 epoch=11/60 loss=-0.4476 calorie_mae=212.786 blend=1.0
+seed=17 epoch=12/60 loss=-0.4922 calorie_mae=211.980 blend=1.0
+seed=17 epoch=13/60 loss=-0.5591 calorie_mae=210.595 blend=0.75
+seed=17 epoch=14/60 loss=-0.6362 calorie_mae=211.875 blend=1.0
+seed=17 epoch=15/60 loss=-0.7083 calorie_mae=208.362 blend=0.75
+seed=17 epoch=16/60 loss=-0.7230 calorie_mae=210.504 blend=0.5
+{
+  "model": "facebook/dinov2-small",
+  "feature_version": "dinov2-small-all-tokens-224-fp16-v1",
+  "synthetic": false,
+  "selection": {
+    "seed": 17,
+    "blend": 0.75,
+    "calibration": {
+      "n": 328,
+      "per_target": {
+        "calories": {
+          "mae": 207.6709747314453,
+          "mape": 0.7099336981773376,
+          "bias": -39.75685501098633
+        },
+        "carbohydrate": {
+          "mae": 24.039920806884766,
+          "mape": 1.259642481803894,
+          "bias": -11.326004981994629
+        },
+        "protein": {
+          "mae": 14.873031616210938,
+          "mape": 1.266516089439392,
+          "bias": -4.192598819732666
+        },
+        "fat": {
+          "mae": 12.05980110168457,
+          "mape": 1.4018219709396362,
+          "bias": -4.730232238769531
+        }
+      }
+    },
+    "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\artifacts\\food\\experiments\\nutrition_dino_token_seed_17.pt"
+  },
+  "all_seeds": [
+    {
+      "seed": 17,
+      "blend": 0.75,
+      "calibration": {
+        "n": 328,
+        "per_target": {
+          "calories": {
+            "mae": 207.6709747314453,
+            "mape": 0.7099336981773376,
+            "bias": -39.75685501098633
+          },
+          "carbohydrate": {
+            "mae": 24.039920806884766,
+            "mape": 1.259642481803894,
+            "bias": -11.326004981994629
+          },
+          "protein": {
+            "mae": 14.873031616210938,
+            "mape": 1.266516089439392,
+            "bias": -4.192598819732666
+          },
+          "fat": {
+            "mae": 12.05980110168457,
+            "mape": 1.4018219709396362,
+            "bias": -4.730232238769531
+          }
+        }
+      },
+      "path": "C:\\Users\\MSI NOTEBOOK\\Documents\\Universitas Indonesia\\datathon\\datathon-sf2\\model\\artifacts\\food\\experiments\\nutrition_dino_token_seed_17.pt"
+    }
+  ],
+  "test_locked": true,
+  "data_qa": {
+    "rows_with_image": 3197,
+    "rows_missing_targets": 1553,
+    "rows_missing_image_file": 0,
+    "rows_outlier_rejected": 50
+  }
+}
